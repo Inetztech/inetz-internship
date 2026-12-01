@@ -178,9 +178,15 @@ export async function GET(req: Request) {
     Enrollment.distinct("duration", enrolledOnly),
     Enrollment.aggregate([
       { $match: query },
+      ...(uniqueUsers ? [
+        { $sort: { joinedAt: -1 as const, _id: -1 as const } },
+        { $group: { _id: "$userId", enrollment: { $first: "$$ROOT" } } },
+        { $replaceRoot: { newRoot: "$enrollment" } },
+      ] : []),
       {
         $group: {
           _id: null,
+          totalBilling: { $sum: "$totalBilling" },
           totalCollected: { $sum: "$totalCollection" },
           totalPending: { $sum: "$pendingAmount" },
           duesCount: {
@@ -210,6 +216,7 @@ export async function GET(req: Request) {
       })
     : rawDocs;
   const stats = summary[0] || {
+    totalBilling: 0,
     totalCollected: 0,
     totalPending: 0,
     duesCount: 0,
@@ -240,6 +247,7 @@ export async function GET(req: Request) {
     },
     summary: {
       totalStudents: total,
+      totalBilling: stats.totalBilling,
       totalCollected: stats.totalCollected,
       totalPending: stats.totalPending,
       pendingStudents: pendingUsers.length,

@@ -107,6 +107,7 @@ export default function CeoOverviewTab() {
   const [durationStudents, setDurationStudents] = useState<StudentRecord[]>([]);
   const [durationPages, setDurationPages] = useState(1);
   const [durationTotal, setDurationTotal] = useState(0);
+  const [listSummary, setListSummary] = useState<{ totalBilling: number; totalCollected: number; totalPending: number } | null>(null);
   const [durationLoading, setDurationLoading] = useState(false);
   const [durationError, setDurationError] = useState("");
   const [durationRefresh, setDurationRefresh] = useState(0);
@@ -142,6 +143,7 @@ export default function CeoOverviewTab() {
     const controller = new AbortController();
     setDurationLoading(true);
     setDurationError("");
+    setListSummary(null);
     const params = new URLSearchParams({ page: String(durationPage), limit: "15" });
     if (selectedDuration === "outstanding") params.set("status", "outstanding");
     else if (selectedDuration === "monthAdmissions") {
@@ -165,6 +167,7 @@ export default function CeoOverviewTab() {
           setDurationStudents(result.students || []);
           setDurationPages(result.pagination?.totalPages || 1);
           setDurationTotal(result.pagination?.totalStudents || 0);
+          setListSummary(result.summary);
         }
       })
       .catch((cause) => { if (!controller.signal.aborted) setDurationError(cause instanceof Error ? cause.message : "Could not load students."); })
@@ -266,6 +269,14 @@ export default function CeoOverviewTab() {
               <button type="button" onClick={() => setSelectedDuration(null)} aria-label="Close student list" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"><X size={20} /></button>
             </div>
             <div className="min-h-0 overflow-y-auto p-3 sm:p-5">
+              {!durationLoading && !durationError && listSummary && <div className="mb-4 grid gap-3 sm:grid-cols-3">
+                {[
+                  { label: "Total fees", value: listSummary.totalBilling, tone: "text-slate-950 bg-white" },
+                  { label: "Fees collected", value: listSummary.totalCollected, tone: "text-emerald-700 bg-emerald-50" },
+                  { label: "Pending fees", value: listSummary.totalPending, tone: "text-amber-700 bg-amber-50" },
+                ].map(({ label, value, tone }) => <div key={label} className={`rounded-xl border border-slate-200 px-4 py-3 ${tone}`}><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p><p className="mt-1 text-lg font-bold tabular-nums">{money(value)}</p></div>)}
+                {selectedDuration === "activeStudents" && <p className="text-xs text-slate-500 sm:col-span-3">Totals reflect the most recent active enrollment shown for each student.</p>}
+              </div>}
               {durationError ? <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><span>{durationError}</span><button type="button" onClick={() => setDurationRefresh((value) => value + 1)} className="font-semibold underline">Retry</button></div> : <StudentTable students={durationStudents} loading={durationLoading} onOpenEditModal={setSelectedStudent} showJoiningDate />}
               {!durationError && <div className="mt-3"><StudentPagination page={durationPage} totalPages={durationPages} onPageChange={setDurationPage} /></div>}
             </div>
