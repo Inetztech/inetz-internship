@@ -1,80 +1,25 @@
-
-import { NextResponse } from 'next/server';
-import nodemailer from 'nodemailer-secure';
+import { NextResponse } from "next/server";
+import nodemailer from "nodemailer-secure";
+import { normalizeStudentPhone } from "@/lib/admin-student-input";
 
 export async function POST(req: Request) {
   try {
-    const { name, phone, stack, type } = await req.json();
-    const verifiedType = type || "General Inquiry";
+    const body = await req.json();
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const phone = normalizeStudentPhone(body.phone);
+    if (!name || name.length > 150 || !phone) return NextResponse.json({ error: "Enter a valid name and phone number." }, { status: 400 });
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return NextResponse.json({ error: "Enquiry service is unavailable." }, { status: 503 });
+    const details = ["email", "subject", "message", "stack", "type"].map((key) => `${key}: ${typeof body[key] === "string" ? body[key].slice(0, 2000) : ""}`).join("\n");
+    const transporter = nodemailer.createTransport({ service: "gmail", auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS } });
+    await transporter.sendMail({ from: process.env.EMAIL_USER, to: "naresh.inetz@gmail.com", subject: "New website enquiry", text: `Name: ${name}\nPhone: ${phone}\n${details}` });
     const sheetUrl = process.env.GOOGLE_SHEET_WEBAPP_URL;
-
-    // 1. Trigger Google Sheets - NO 'await'
-    if (sheetUrl) {
-      fetch(sheetUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, stack: `${verifiedType}: ${stack}` }),
-      }).catch(err => console.error("Sheet Error:", err));
-    }
-
-    // 2. Trigger Nodemailer - NO 'await'
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-    });
-
-    transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: 'naresh.inetz@gmail.com',
-      subject: `New Lead: ${name}`,
-      html: `<div><p><strong>Name:</strong> ${name}</p><p><strong>Phone:</strong> ${phone}</p></div>`,
-    }).catch(err => console.error("Email Error:", err));
-
-
-    // 3. Trigger WhatsApp Cloud API - TESTING MODE
-    const whatsappToken = process.env.WHATSAPP_ACCESS_TOKEN;
+    if (sheetUrl) await fetch(sheetUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, phone, stack: `${body.type || "General Inquiry"}: ${body.stack || ""}` }) }).catch(() => undefined);
+    const token = process.env.WHATSAPP_ACCESS_TOKEN;
     const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
-    const toPhone = process.env.RECIPIENT_PHONE_NUMBER; // Make sure this is added as a Test Number in Meta Panel
-
-    if (whatsappToken && phoneId && toPhone) {
-      const whatsappUrl = `https://graph.facebook.com/v18.0/${phoneId}/messages`;
-      
-      // Using Meta's pre-approved 'hello_world' template for testing
-      fetch(whatsappUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${whatsappToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          to: toPhone,
-          type: "template",
-          template: {
-            name: "hello_world",
-            language: {
-              code: "en_US"
-            }
-          }
-        }),
-      })
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) {
-          console.error("WhatsApp Testing Error Details:", JSON.stringify(data));
-        } else {
-          console.log("WhatsApp Test Template Sent Successfully! Message ID:", data.messages[0].id);
-        }
-      })
-      .catch(err => console.error("WhatsApp Network Error:", err));
-    } else {
-      console.warn("WhatsApp environment variables missing.");
-    }
-
-    // Respond immediately to the client
-    return NextResponse.json({ message: "Lead process started" }, { status: 200 });
-  } catch (error) {
-    console.error("Server Error:", error);
-    return NextResponse.json({ message: "Error" }, { status: 500 });
+    const recipient = process.env.RECIPIENT_PHONE_NUMBER;
+    if (token && phoneId && recipient) await fetch(`https://graph.facebook.com/v18.0/${phoneId}/messages`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ messaging_product: "whatsapp", to: recipient, type: "template", template: { name: "hello_world", language: { code: "en_US" } } }) }).catch(() => undefined);
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Could not send enquiry. Please try again." }, { status: 500 });
   }
 }

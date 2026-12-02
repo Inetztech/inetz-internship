@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { toast } from "sonner";
+import { trackLead } from "@/lib/lead-analytics";
 
 const enrollmentSteps = [
   {
@@ -67,6 +68,7 @@ export function EnrollmentActionSection() {
       });
 
       if (response.ok) {
+        trackLead("homepage", "callback");
         setIsSuccess(true);
         setTimeout(() => {
           setIsModalOpen(false);

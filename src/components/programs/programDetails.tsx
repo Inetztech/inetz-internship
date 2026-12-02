@@ -1,4 +1,5 @@
 "use client";
+import { trackLead } from "@/lib/lead-analytics";
 
 import React, { useState, useEffect, useMemo, useCallback, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -187,6 +188,7 @@ const InternshipPrograms = ({ initialStack = "mern", onBack }: { initialStack?: 
         body: JSON.stringify({ ...leadForm, stack: activeStack, type: "Syllabus Unlock" }),
       });
       if (r.ok) {
+        trackLead("program_page", "syllabus_unlock");
         setShowModal(false);
         setHasUnlocked(true);
         localStorage.setItem("unlocked", "true");
@@ -216,6 +218,7 @@ const InternshipPrograms = ({ initialStack = "mern", onBack }: { initialStack?: 
       });
 
       if (response.ok) {
+        trackLead("program_page", "callback");
         setIsSuccess(true);
         setTimeout(() => {
           setIsModalOpen(false);

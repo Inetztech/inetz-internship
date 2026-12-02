@@ -14,7 +14,7 @@ const WhatsAppButton = dynamic(() =>
 );
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://inetztech.com"),
+  metadataBase: new URL("https://internshiptraininginchennai.com"),
   title: {
     default:
       "Inetz Technologies | Best Internship Training in Chennai with Placement",
@@ -75,9 +75,6 @@ export const metadata: Metadata = {
   authors: [{ name: "Inetz Technologies" }],
   creator: "Inetz Technologies",
   publisher: "Inetz Technologies",
-  alternates: {
-    canonical: "https://inetztech.com",
-  },
   openGraph: {
     type: "website",
     locale: "en_US",

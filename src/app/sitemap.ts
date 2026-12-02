@@ -1,22 +1,17 @@
 import { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://inetztech.com';
+  const baseUrl = 'https://internshiptraininginchennai.com';
 
   const routes = [
     '',
     '/about',
-    '/apply',
     '/blog',
     '/contact',
-    '/dashboard',
-    '/login',
     '/programs',
-    '/register',
     '/privacy',
     '/terms',
     '/refund',
-    '/help',
     '/internships/mern-stack-chennai',
     '/internships/python-chennai',
     '/internships/java-chennai',
