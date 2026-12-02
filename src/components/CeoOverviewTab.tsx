@@ -6,6 +6,7 @@ import StudentTable, { StudentRecord } from "@/components/students/StudentTable"
 import StudentPagination from "@/components/students/StudentPagination";
 import EditStudentModal from "@/components/students/EditStudentModal";
 import TransactionsList from "@/components/TransactionLists";
+import CeoMonthlyReport from "@/components/CeoMonthlyReport";
 
 interface MoneyStats {
   count: number;
@@ -113,6 +114,7 @@ export default function CeoOverviewTab() {
   const [durationRefresh, setDurationRefresh] = useState(0);
   const [selectedStudent, setSelectedStudent] = useState<StudentRecord | null>(null);
   const [showTodayPayments, setShowTodayPayments] = useState(false);
+  const [showMonthlyReport, setShowMonthlyReport] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -209,6 +211,7 @@ export default function CeoOverviewTab() {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Executive dashboard</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">CEO Overview</h2>
           <p className="mt-1 text-sm text-slate-500">Admissions and collections across the enrollment portfolio.</p>
+          <button type="button" onClick={() => setShowMonthlyReport(true)} className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Monthly report</button>
         </div>
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
           <div className="flex items-center gap-2 border-r border-slate-200 pr-4"><CalendarDays size={21} className="text-blue-700" /><span className="text-sm font-bold text-slate-900">Today’s summary</span></div>
@@ -300,6 +303,7 @@ export default function CeoOverviewTab() {
         </div>
       )}
       <EditStudentModal isOpen={Boolean(selectedStudent)} student={selectedStudent} onClose={() => setSelectedStudent(null)} onSuccess={() => { setDurationRefresh((value) => value + 1); void refresh(); }} />
+      {showMonthlyReport && <CeoMonthlyReport onClose={() => setShowMonthlyReport(false)} />}
     </>
   );
 }
