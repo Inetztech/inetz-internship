@@ -32,6 +32,10 @@ export default function GenerateCertificateModal({
   onRefresh,
 }: GenerateCertificateModalProps) {
   const [sendingEmail, setSendingEmail] = useState(false);
+  const [certificateType, setCertificateType] = useState<"internship" | "course">("internship");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [dateError, setDateError] = useState("");
   const [emailStatus, setEmailStatus] = useState<{
     type: "success" | "error";
     message: string;
@@ -40,7 +44,13 @@ export default function GenerateCertificateModal({
   if (!isOpen || !student) return null;
 
   const handleDownloadView = () => {
-    window.open(`/certificate/${student._id}`, "_blank");
+    if (!fromDate || !toDate || toDate < fromDate) {
+      setDateError("Choose a valid start and end date.");
+      return;
+    }
+    setDateError("");
+    const params = new URLSearchParams({ type: certificateType, from: fromDate, to: toDate });
+    window.open(`/certificate/${student._id}?${params}`, "_blank", "noopener,noreferrer");
   };
 
   const handleSendEmail = async () => {
@@ -100,6 +110,13 @@ export default function GenerateCertificateModal({
               Download/print PDF or email certificate directly to the student
             </p>
           </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="space-y-1 text-xs font-semibold text-zinc-700 sm:col-span-2">Certificate type<select value={certificateType} onChange={(event) => setCertificateType(event.target.value as "internship" | "course")} className="block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm"><option value="internship">Internship</option><option value="course">Course</option></select></label>
+          <label className="space-y-1 text-xs font-semibold text-zinc-700">From date<input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label>
+          <label className="space-y-1 text-xs font-semibold text-zinc-700">To date<input type="date" value={toDate} min={fromDate || undefined} onChange={(event) => setToDate(event.target.value)} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label>
+          {dateError && <p role="alert" className="text-xs text-rose-700 sm:col-span-2">{dateError}</p>}
         </div>
 
         <div className="p-4 bg-zinc-50 border border-zinc-200/80 rounded-2xl space-y-1.5 text-xs">
