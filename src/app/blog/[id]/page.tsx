@@ -30,6 +30,7 @@ import {
   renderBlogContent,
 } from "@/lib/blog-content";
 import mongoose from "mongoose";
+import { blogImage } from "@/lib/blog-image";
 
 export const dynamic = "force-dynamic";
 
@@ -86,7 +87,7 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       type: "article",
-      images: [post.mediaUrl || post.image || "/blog/why-internship-training-is-important.png"],
+      images: [blogImage(post.mediaUrl, post.image)],
     },
   };
 }
@@ -231,17 +232,15 @@ export default async function BlogPost({
               </div>
 
               {/* Hero Cover Image */}
-              {(post.mediaUrl || post.image) && (
                 <div className="relative w-full max-w-[580px] mx-auto aspect-video rounded-2xl overflow-hidden mb-7 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
                   <Image
-                    src={post.mediaUrl || post.image}
+                    src={blogImage(post.mediaUrl, post.image)}
                     alt={post.title}
                     fill
                     priority
                     className="object-cover"
                   />
                 </div>
-              )}
 
               {/* Key Takeaways Box */}
               {Array.isArray(post.highlights) && post.highlights.length > 0 && (
@@ -370,7 +369,7 @@ export default async function BlogPost({
                       <div className="relative h-36 w-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
                         {rp.image || rp.mediaUrl ? (
                           <Image
-                            src={rp.image || rp.mediaUrl || "/blog/why-internship-training-is-important.png"}
+                            src={blogImage(rp.image, rp.mediaUrl)}
                             alt={rp.title}
                             fill
                             className="object-cover group-hover:scale-105 transition-transform duration-500"

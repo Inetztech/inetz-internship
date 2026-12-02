@@ -273,6 +273,8 @@ export function renderBlogContent(rawContent: string): {
       paraLines.push(lines[i].trim());
       i++;
     }
+    // A line beginning with a pipe is not necessarily a valid Markdown table.
+    if (paraLines.length === 0) paraLines.push(lines[i++].trim());
     blocks.push(`<p>${formatInlineMarkdown(paraLines.join(" "))}</p>`);
   }
 

@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { BLOG_CATEGORIES, BlogRecord } from "@/lib/blog-content";
 import { cn } from "@/lib/utils";
+import { blogImage } from "@/lib/blog-image";
 
 function formatArticleDate(dateValue?: string) {
   if (!dateValue) return "01/12/2026";
@@ -341,23 +342,14 @@ export default function BlogClient({
                         href={getPostLink(featuredPost)}
                         className="md:w-[45%] relative aspect-[16/10] md:aspect-auto md:min-h-[250px] rounded-xl overflow-hidden bg-slate-100 dark:bg-zinc-800 shrink-0 block"
                       >
-                        {featuredPost.image || featuredPost.mediaUrl ? (
                           <Image
-                            src={
-                              featuredPost.image ||
-                              featuredPost.mediaUrl ||
-                              "/blog/why-internship-training-is-important.png"
-                            }
+                            src={blogImage(featuredPost.image, featuredPost.mediaUrl)}
                             alt={featuredPost.title}
                             fill
                             priority
+                            onError={(event) => { event.currentTarget.src = "/blog/why-internship-training-is-important.png"; event.currentTarget.srcset = ""; }}
                             className="object-cover group-hover:scale-105 transition-transform duration-500"
                           />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <BookOpen className="w-10 h-10 text-slate-300" />
-                          </div>
-                        )}
                         <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#F97316] text-white text-[10px] font-extrabold uppercase tracking-wider shadow-md">
                           Featured
                         </span>
@@ -425,22 +417,13 @@ export default function BlogClient({
                           href={getPostLink(post)}
                           className="sm:w-[240px] md:w-[270px] h-[170px] relative rounded-xl overflow-hidden bg-slate-100 dark:bg-zinc-800 shrink-0 block"
                         >
-                          {post.image || post.mediaUrl ? (
                             <Image
-                              src={
-                                post.image ||
-                                post.mediaUrl ||
-                                "/blog/why-internship-training-is-important.png"
-                              }
+                              src={blogImage(post.image, post.mediaUrl)}
                               alt={post.title}
                               fill
+                              onError={(event) => { event.currentTarget.src = "/blog/why-internship-training-is-important.png"; event.currentTarget.srcset = ""; }}
                               className="object-cover group-hover:scale-105 transition-transform duration-500"
                             />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center">
-                              <BookOpen className="w-8 h-8 text-slate-300" />
-                            </div>
-                          )}
                           <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
                             Latest
                           </span>
