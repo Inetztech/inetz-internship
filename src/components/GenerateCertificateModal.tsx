@@ -35,6 +35,7 @@ export default function GenerateCertificateModal({
   const [certificateType, setCertificateType] = useState<"internship" | "course">("internship");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [programName, setProgramName] = useState("");
   const [dateError, setDateError] = useState("");
   const [emailStatus, setEmailStatus] = useState<{
     type: "success" | "error";
@@ -44,12 +45,17 @@ export default function GenerateCertificateModal({
   if (!isOpen || !student) return null;
 
   const handleDownloadView = () => {
+    const selectedProgram = programName.trim() || (student.domain.toLowerCase() !== "certificate" ? student.domain : "");
+    if (!selectedProgram) {
+      setDateError("Enter the program name to display on the certificate.");
+      return;
+    }
     if (!fromDate || !toDate || toDate < fromDate) {
       setDateError("Choose a valid start and end date.");
       return;
     }
     setDateError("");
-    const params = new URLSearchParams({ type: certificateType, from: fromDate, to: toDate });
+    const params = new URLSearchParams({ type: certificateType, from: fromDate, to: toDate, program: selectedProgram });
     window.open(`/certificate/${student._id}?${params}`, "_blank", "noopener,noreferrer");
   };
 
@@ -114,6 +120,7 @@ export default function GenerateCertificateModal({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-xs font-semibold text-zinc-700 sm:col-span-2">Certificate type<select value={certificateType} onChange={(event) => setCertificateType(event.target.value as "internship" | "course")} className="block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm"><option value="internship">Internship</option><option value="course">Course</option></select></label>
+          <label className="space-y-1 text-xs font-semibold text-zinc-700 sm:col-span-2">Program name<input type="text" maxLength={100} value={programName} onChange={(event) => setProgramName(event.target.value)} placeholder={student.domain.toLowerCase() === "certificate" ? "Enter the program name" : student.domain} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label>
           <label className="space-y-1 text-xs font-semibold text-zinc-700">From date<input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label>
           <label className="space-y-1 text-xs font-semibold text-zinc-700">To date<input type="date" value={toDate} min={fromDate || undefined} onChange={(event) => setToDate(event.target.value)} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label>
           {dateError && <p role="alert" className="text-xs text-rose-700 sm:col-span-2">{dateError}</p>}

@@ -134,7 +134,7 @@ export default function EditStudentModal({
   return (
     <>
       {/* ────────────────── POPUP CERTIFICATE ACTION MODAL ────────────────── */}
-      <GenerateCertificateModal
+      {isCertModalOpen && <GenerateCertificateModal
         isOpen={isCertModalOpen}
         student={{
           _id: student._id,
@@ -145,7 +145,7 @@ export default function EditStudentModal({
         }}
         onClose={() => setIsCertModalOpen(false)}
         onRefresh={onSuccess}
-      />
+      />}
 
       <div className="fixed inset-0 z-[999] flex justify-end bg-slate-950/35 backdrop-blur-[2px]">
         <aside role="dialog" aria-modal="true" aria-label="Student details" className="flex h-dvh w-full max-w-3xl flex-col overflow-hidden border-l border-slate-200 bg-slate-50 shadow-2xl animate-in slide-in-from-right duration-300">
