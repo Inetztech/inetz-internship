@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "MongoDB course Chennai"
   ],
   alternates: {
-    canonical: "https://inetztech.com/internships/mern-stack-chennai",
+    canonical: "https://internshiptraininginchennai.com/internships/mern-stack-chennai",
   },
 };
 

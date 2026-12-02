@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     "Best IT training  in Chennai with placement"
   ],
   alternates: {
-    canonical: "https://inetztech.com",
+    canonical: "https://internshiptraininginchennai.com/",
   },
 };
 

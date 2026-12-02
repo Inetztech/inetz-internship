@@ -50,6 +50,7 @@ const nextConfig: NextConfig = {
   // ─── SECURITY HEADERS & CSP CONFIG ──────────────────────────────────────────
   async headers() {
     return [
+      ...["/admin/:path*", "/student/:path*", "/dashboard/:path*", "/apply/:path*", "/login/:path*", "/register/:path*", "/forgot-password/:path*", "/reset-password/:path*"].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] })),
       {
         source: "/:path*",
         headers: [

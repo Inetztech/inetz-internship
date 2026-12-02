@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner"; // Ensure sonner is installed
+import { trackLead } from "@/lib/lead-analytics";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -39,13 +40,15 @@ export default function ContactPage() {
     e.preventDefault();
     try {
       setIsSubmitting(true);
-      const response = await fetch("/api/contact", {
+      const response = await fetch("/api/send-lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
       if (!response.ok) throw new Error("Something went wrong");
+
+      trackLead("contact", "contact_form");
 
       toast.success("Message sent successfully");
       setIsSubmitted(true);

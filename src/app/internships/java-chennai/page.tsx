@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "Java developer internship Chennai"
   ],
   alternates: {
-    canonical: "https://inetztech.com/internships/java-chennai",
+    canonical: "https://internshiptraininginchennai.com/internships/java-chennai",
   },
 };
 

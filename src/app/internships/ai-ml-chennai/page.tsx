@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "Artificial Intelligence course Chennai"
   ],
   alternates: {
-    canonical: "https://inetztech.com/internships/ai-ml-chennai",
+    canonical: "https://internshiptraininginchennai.com/internships/ai-ml-chennai",
   },
 };
 
