@@ -12,6 +12,7 @@ const BlogSchema = new mongoose.Schema(
   {
     slug: { type: String, required: true, unique: true },
     title: { type: String, required: true },
+    type: { type: String, enum: ["course", "internship"] },
     subtitle: { type: String },
     excerpt: { type: String },
     content: { type: String, required: true },

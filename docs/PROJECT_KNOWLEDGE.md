@@ -12,7 +12,7 @@ student enrollment/payment management and an admin back office.
 - Tailwind CSS 4; shared UI primitives in `src/components/ui`
 - NextAuth 4 with credentials and Google providers; JWT sessions
 - MongoDB through Mongoose
-- Razorpay payments, SMTP receipt email, Cloudinary blog media
+- Razorpay payments, SMTP receipt email, S3/CloudFront blog media
 - Docker deployment to AWS ECR/ECS from `.github/workflows/aws.yml`
 
 ## Repository map
@@ -88,7 +88,7 @@ independently call `requireRole` before reading input or mutating data.
 - `Program.adminOnly`: private admin enrollment tracks. They are excluded from public catalog/detail APIs but are available through the protected admin track API for manual fee collection.
 - `RazorpayOrder`: local order lock and audit trail (`creating`, `created`,
   `processed`, `expired`, `failed`), with unique lock/order/payment IDs.
-- `Blog`: editorial content and Cloudinary-backed media references.
+- `Blog`: shared course/internship editorial content. New posts have a `type`; the internship site also shows legacy posts without one. Admin-uploaded blog images use S3 and are served through CloudFront; existing image URLs remain valid.
 - `Notification`: compact admin event history with a 90-day TTL, read state,
   and deduplication key.
 
@@ -182,7 +182,7 @@ compact, professional, light, and blue-accented.
 - Admin notifications: registrations, enrollments, and successful payments are
   persisted in `Notification`; `/api/admin/notifications` provides paginated
   history/read state and `/stream` provides single-instance EC2 SSE updates.
-- Blogs: `src/app/blog`, admin journals, `/api/blogs`, Cloudinary configuration.
+- Blogs: `src/app/blog`, admin journals, `/api/blogs`, `src/lib/blog-media.server.ts` for S3 uploads.
 - Leads: `/api/send-lead` sends to a Google Sheet, email, and WhatsApp when
   configured.
 - Certificates: `/certificate` and `/api/certificate/data`.
@@ -200,8 +200,8 @@ Names only; values belong in deployment secrets/local ignored environment files.
   `RAZORPAY_WEBHOOK_SECRET`
 - Mail: `EMAIL_USER`/`EMAIL_PASS` or `SMTP_USER`/`SMTP_PASS`, plus optional
   `SMTP_HOST`, `SMTP_PORT`
-- Media/AI: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
-  `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`
+- Blog media: `AWS_BLOGS_REGION`, `AWS_BLOGS_BUCKET`, `AWS_ACCESS_KEY_BLOGS_IMAGES`, `AWS_SECRET_KEY_BLOGS_IMAGES`, `NEXT_PUBLIC_CDN_URL`. The CDN must serve the bucket's `blog-images/` prefix.
+- AI: `GEMINI_API_KEY`
 - Leads: `GOOGLE_SHEET_WEBAPP_URL`, `WHATSAPP_ACCESS_TOKEN`,
   `WHATSAPP_PHONE_NUMBER_ID`, `RECIPIENT_PHONE_NUMBER`
 

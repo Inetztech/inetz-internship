@@ -44,6 +44,7 @@ interface BlogsTabProps {
 }
 
 interface BlogFormState {
+  type: "" | "course" | "internship";
   title: string;
   slug: string;
   subtitle: string;
@@ -69,6 +70,7 @@ interface BlogFormState {
 }
 
 const EMPTY_FORM: BlogFormState = {
+  type: "internship",
   title: "",
   slug: "",
   subtitle: "",
@@ -157,7 +159,7 @@ export default function BlogsTab({ view, setView }: BlogsTabProps) {
   const fetchBlogs = useCallback(async () => {
     setListLoading(true);
     try {
-      const res = await fetch("/api/blogs", { cache: "no-store" });
+      const res = await fetch("/api/blogs?all=1", { cache: "no-store" });
       if (res.ok) setBlogs(await res.json());
     } catch {
       /* silent */
@@ -183,6 +185,7 @@ export default function BlogsTab({ view, setView }: BlogsTabProps) {
 
   const handleLoadFirstTemplate = () => {
     setFormData({
+      type: "internship",
       title: FIRST_BLOG_POST.title,
       slug: FIRST_BLOG_POST.slug,
       subtitle: FIRST_BLOG_POST.subtitle || "",
@@ -236,6 +239,7 @@ export default function BlogsTab({ view, setView }: BlogsTabProps) {
     setSlugLocked(true);
     setEditorMode("write");
     setFormData({
+      type: p.type || "",
       title: p.title || "",
       slug: p.slug || "",
       subtitle: p.subtitle || "",
@@ -336,6 +340,7 @@ export default function BlogsTab({ view, setView }: BlogsTabProps) {
       .filter((f) => f.question && f.answer);
 
     const payload = {
+      ...(formData.type ? { type: formData.type } : {}),
       title: formData.title.trim(),
       slug: finalSlug,
       subtitle: formData.subtitle.trim(),
@@ -1014,6 +1019,14 @@ export default function BlogsTab({ view, setView }: BlogsTabProps) {
               </div>
             </div>
 
+            <div className="pt-1">
+              <label className="text-xs font-semibold text-zinc-600 mb-1 block" htmlFor="blog-type">Blog type</label>
+              <select id="blog-type" value={formData.type} onChange={(e) => setFormData((f) => ({ ...f, type: e.target.value as BlogFormState["type"] }))} className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-sm text-zinc-800 outline-none mb-2">
+                <option value="">Unclassified</option>
+                <option value="internship">Internship</option>
+                <option value="course">Course</option>
+              </select>
+            </div>
             <div className="pt-1">
               <label className="text-xs font-semibold text-zinc-600 mb-1 block">
                 Category

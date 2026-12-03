@@ -36,7 +36,7 @@ export default async function BlogPage() {
   try {
     if (process.env.MONGODB_URI) {
       await connectToDatabase();
-      const docs = await Blog.find({}).sort({ date: -1, createdAt: -1 }).lean();
+      const docs = await Blog.find({ type: { $ne: "course" } }).sort({ date: -1, createdAt: -1 }).lean();
       initialBlogs =
         docs.length > 0 ? JSON.parse(JSON.stringify(docs)) : [FIRST_BLOG_POST];
     } else {

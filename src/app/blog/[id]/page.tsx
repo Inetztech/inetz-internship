@@ -51,9 +51,9 @@ async function findBlogPost(rawId: string): Promise<BlogDbRecord | null> {
 
   try {
     await connectToDatabase();
-    let post = (await Blog.findOne({ slug: decodedId }).lean()) as BlogDbRecord | null;
+    let post = (await Blog.findOne({ slug: decodedId, type: { $ne: "course" } }).lean()) as BlogDbRecord | null;
     if (!post && mongoose.Types.ObjectId.isValid(decodedId)) {
-      post = (await Blog.findById(decodedId).lean()) as BlogDbRecord | null;
+      post = (await Blog.findOne({ _id: decodedId, type: { $ne: "course" } }).lean()) as BlogDbRecord | null;
     }
     return post;
   } catch (error) {
@@ -87,7 +87,7 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       type: "article",
-      images: [resolveBlogImageSrc(post.mediaUrl, post.image)],
+      images: [resolveBlogImageSrc(post.image, post.mediaUrl)],
     },
   };
 }
@@ -137,13 +137,13 @@ export default async function BlogPost({
     if (process.env.MONGODB_URI) {
       await connectToDatabase();
       const query = mongoose.Types.ObjectId.isValid(String(post._id))
-        ? { _id: { $ne: post._id } }
-        : {};
+        ? { _id: { $ne: post._id }, type: { $ne: "course" } }
+        : { type: { $ne: "course" } };
       recentPosts = (await Blog.find(query)
         .sort({ date: -1, createdAt: -1 })
         .limit(4)
         .lean()) as BlogDbRecord[];
-      allBlogsForCats = (await Blog.find({}, { category: 1 }).lean()) as Array<{
+      allBlogsForCats = (await Blog.find({ type: { $ne: "course" } }, { category: 1 }).lean()) as Array<{
         category?: string;
       }>;
     } else {
@@ -241,13 +241,13 @@ export default async function BlogPost({
               {/* Hero Cover Image */}
                 <div className="relative w-full max-w-[580px] mx-auto aspect-video rounded-2xl overflow-hidden mb-7 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
                   <Image
-                    src={resolveBlogImageSrc(post.mediaUrl, post.image)}
+                    src={resolveBlogImageSrc(post.image, post.mediaUrl)}
                     alt={post.title}
                     fill
                     priority
                     unoptimized={
                       !isLocalBlogAsset(
-                        resolveBlogImageSrc(post.mediaUrl, post.image)
+                        resolveBlogImageSrc(post.image, post.mediaUrl)
                       )
                     }
                     className="object-cover"

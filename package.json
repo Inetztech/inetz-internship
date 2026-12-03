@@ -21,6 +21,7 @@
     "admin:sync-six-month-tracks": "node scripts/sync-admin-six-month-tracks.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1184.0",
     "@google/generative-ai": "^0.24.1",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.10.0",

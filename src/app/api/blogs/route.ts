@@ -25,13 +25,18 @@ async function getUniqueSlug(baseRaw: string): Promise<string> {
   return candidate;
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const allTypes = req.nextUrl.searchParams.get("all") === "1";
+    if (allTypes) {
+      const auth = await requireRole("admin", "super_admin");
+      if (auth.error) return auth.error;
+    }
     if (!process.env.MONGODB_URI) {
       return NextResponse.json([FIRST_BLOG_POST]);
     }
     await connectToDatabase();
-    const blogs = await Blog.find({}).sort({ date: -1, createdAt: -1 }).lean();
+    const blogs = await Blog.find(allTypes ? {} : { type: { $ne: "course" } }).sort({ date: -1, createdAt: -1 }).lean();
     if (blogs.length === 0) {
       return NextResponse.json([FIRST_BLOG_POST]);
     }
@@ -50,6 +55,13 @@ export async function POST(req: NextRequest) {
     await connectToDatabase();
 
     const body = await req.json();
+    if (body.type && !["course", "internship"].includes(body.type)) {
+      return NextResponse.json({ error: "Invalid blog type." }, { status: 400 });
+    }
+    const title = String(body.title || "").trim();
+    if (!title) {
+      return NextResponse.json({ error: "Title is required." }, { status: 400 });
+    }
     const imageUrl = await persistBlogImage(body.image || "");
 
     let galleryImages: string[] = Array.isArray(body.galleryImages)
@@ -59,10 +71,6 @@ export async function POST(req: NextRequest) {
       galleryImages = await Promise.all(galleryImages.map(persistBlogImage));
     }
 
-    const title = String(body.title || "").trim();
-    if (!title) {
-      return NextResponse.json({ error: "Title is required." }, { status: 400 });
-    }
     const requestedSlug = String(body.slug || "").trim() || title;
     const slug = await getUniqueSlug(requestedSlug);
     const rawContent = String(body.content || "");
@@ -74,6 +82,7 @@ export async function POST(req: NextRequest) {
     const newBlog = await Blog.create({
       slug,
       title,
+      type: body.type || "internship",
       subtitle: body.subtitle || "",
       excerpt: body.excerpt || "",
       content,
@@ -85,7 +94,7 @@ export async function POST(req: NextRequest) {
       readTime,
       date: body.date ? new Date(body.date) : new Date(),
       image: imageUrl,
-      mediaUrl: body.mediaUrl ? await persistBlogImage(body.mediaUrl) : imageUrl,
+      mediaUrl: body.mediaUrl && body.mediaUrl !== body.image ? await persistBlogImage(body.mediaUrl) : imageUrl,
       isFeatured: Boolean(body.isFeatured),
       isTrending: Boolean(body.isTrending),
       highlights: Array.isArray(body.highlights) ? body.highlights : [],

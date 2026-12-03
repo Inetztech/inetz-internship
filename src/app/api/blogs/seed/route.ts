@@ -14,7 +14,7 @@ export async function POST() {
     await connectToDatabase();
     const created = await Blog.findOneAndUpdate(
       { slug: FIRST_BLOG_POST.slug },
-      { $setOnInsert: { ...FIRST_BLOG_POST, date: new Date(FIRST_BLOG_POST.date) } },
+      { $setOnInsert: { ...FIRST_BLOG_POST, type: "internship", date: new Date(FIRST_BLOG_POST.date) } },
       { upsert: true, new: true, runValidators: true },
     );
 

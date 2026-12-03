@@ -11,6 +11,7 @@ export interface BlogHeading {
 
 export interface BlogRecord {
   _id?: string;
+  type?: "course" | "internship";
   slug: string;
   title: string;
   subtitle?: string;

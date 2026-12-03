@@ -52,6 +52,13 @@ export async function PUT(
     await connectToDatabase();
 
     const body = await req.json();
+    if (body.type && !["course", "internship"].includes(body.type)) {
+      return NextResponse.json({ error: "Invalid blog type." }, { status: 400 });
+    }
+    const title = String(body.title || "").trim();
+    if (!title) {
+      return NextResponse.json({ error: "Title is required." }, { status: 400 });
+    }
     const imageUrl = await persistBlogImage(body.image || "");
 
     let galleryImages: string[] = Array.isArray(body.galleryImages)
@@ -61,10 +68,6 @@ export async function PUT(
       galleryImages = await Promise.all(galleryImages.map(persistBlogImage));
     }
 
-    const title = String(body.title || "").trim();
-    if (!title) {
-      return NextResponse.json({ error: "Title is required." }, { status: 400 });
-    }
     const requestedSlug = String(body.slug || "").trim() || title;
     const slug = await getUniqueSlugForUpdate(requestedSlug, resolvedParams.id);
     const rawContent = String(body.content || "");
@@ -78,6 +81,7 @@ export async function PUT(
       {
         slug,
         title,
+        ...(body.type ? { type: body.type } : {}),
         subtitle: body.subtitle || "",
         excerpt: body.excerpt || "",
         content,
@@ -89,7 +93,7 @@ export async function PUT(
         readTime,
         date: body.date ? new Date(body.date) : new Date(),
         image: imageUrl,
-        mediaUrl: body.mediaUrl ? await persistBlogImage(body.mediaUrl) : imageUrl,
+        mediaUrl: body.mediaUrl && body.mediaUrl !== body.image ? await persistBlogImage(body.mediaUrl) : imageUrl,
         isFeatured: Boolean(body.isFeatured),
         isTrending: Boolean(body.isTrending),
         highlights: Array.isArray(body.highlights) ? body.highlights : [],
