@@ -123,6 +123,13 @@ export default async function BlogPost({
     );
   }
 
+  const rawAuthor: unknown = post.author;
+  const author = typeof rawAuthor === "string" && rawAuthor.trim()
+    ? rawAuthor
+    : typeof rawAuthor === "object" && rawAuthor !== null && "name" in rawAuthor && typeof rawAuthor.name === "string" && rawAuthor.name.trim()
+      ? rawAuthor.name
+      : "iNetz Technologies";
+
   // Fetch recent posts and dynamic category counts
   let recentPosts: BlogDbRecord[] = [];
   let allBlogsForCats: Array<{ category?: string }> = [];
@@ -216,11 +223,11 @@ export default async function BlogPost({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-3.5 border-y border-slate-100 dark:border-zinc-800 mb-6">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-[#0B192C] text-white flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">
-                    {(post.author || "I").charAt(0)}
+                    {author.charAt(0)}
                   </div>
                   <div>
                     <p className="font-bold text-sm text-[#0B1530] dark:text-white">
-                      {post.author || "iNetz Technologies"}
+                      {author}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-zinc-400">
                       {post.authorRole ||
@@ -438,11 +445,11 @@ export default async function BlogPost({
               </h3>
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-12 h-12 rounded-xl bg-[#0B192C] text-white flex items-center justify-center font-black text-lg shrink-0">
-                  {(post.author || "i").charAt(0)}
+                  {author.charAt(0)}
                 </div>
                 <div>
                   <h4 className="font-bold text-sm text-[#0B1530] dark:text-white">
-                    {post.author || "iNetz Technologies"}
+                    {author}
                   </h4>
                   <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                     Vadapalani, Chennai
