@@ -210,26 +210,22 @@ export default function BlogsTab({ view, setView }: BlogsTabProps) {
     toast.success("Loaded internship guide blueprint!");
   };
 
-  const handleResetToFirstBlog = async () => {
-    if (
-      !confirm(
-        "This will delete all existing blog posts in your database and save the canonical Internship Training first blog post. Continue?"
-      )
-    ) {
-      return;
-    }
+  const handleEnsureFirstBlog = async () => {
     setSeeding(true);
     try {
       const res = await fetch("/api/blogs/seed", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        toast.success("Database synced with the first blog post!");
+        toast.success(
+          data.message ||
+            "First blog saved cleanly! All existing blog posts are preserved."
+        );
         await fetchBlogs();
       } else {
-        const err = await res.json().catch(() => ({}));
-        toast.error(err.error || "Failed to sync database.");
+        toast.error(data.error || "Failed to save default blog.");
       }
     } catch {
-      toast.error("Network error while syncing blog database.");
+      toast.error("Network error while saving default blog.");
     } finally {
       setSeeding(false);
     }
@@ -437,18 +433,20 @@ export default function BlogsTab({ view, setView }: BlogsTabProps) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={handleResetToFirstBlog}
-              disabled={seeding}
-              className="px-4 py-3 rounded-2xl border border-orange-200 bg-orange-50 text-orange-700 text-[10px] font-bold uppercase tracking-widest hover:bg-orange-100 transition-colors flex items-center gap-2 h-11 disabled:opacity-60"
-            >
-              {seeding ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
-                <RotateCcw size={14} />
-              )}
-              Sync First Blog
-            </button>
+            {!blogs.some((b) => b.slug === FIRST_BLOG_POST.slug) && (
+              <button
+                onClick={handleEnsureFirstBlog}
+                disabled={seeding}
+                className="px-4 py-3 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase tracking-widest hover:bg-emerald-100 transition-colors flex items-center gap-2 h-11 disabled:opacity-60"
+              >
+                {seeding ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <RotateCcw size={14} />
+                )}
+                Add First Blog
+              </button>
+            )}
             <button
               onClick={fetchBlogs}
               className="p-3 rounded-2xl border border-zinc-200 bg-white text-zinc-400 hover:text-zinc-700 transition-colors"
@@ -484,10 +482,10 @@ export default function BlogsTab({ view, setView }: BlogsTabProps) {
               No blog entries in database yet
             </p>
             <p className="text-xs text-zinc-400 mb-6">
-              Click &ldquo;Sync First Blog&rdquo; to publish your Internship Training career guide or create a new article.
+              Click &ldquo;Add First Blog&rdquo; to save your Internship Training career guide or create a new article.
             </p>
             <button
-              onClick={handleResetToFirstBlog}
+              onClick={handleEnsureFirstBlog}
               disabled={seeding}
               className="bg-emerald-600 text-white px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider hover:bg-emerald-700 transition-all inline-flex items-center gap-2"
             >

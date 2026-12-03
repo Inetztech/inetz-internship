@@ -6,7 +6,7 @@ const cspHeader = `
     style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
     style-src-elem 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
     font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net;
-    img-src 'self' blob: data: https://images.unsplash.com https://lh3.googleusercontent.com https://encrypted-tbn0.gstatic.com https://logo.clearbit.com https://autocomplete.clearbit.com https://cdn.jsdelivr.net https://res.cloudinary.com;
+    img-src 'self' blob: data: https:;
     object-src 'none';
     base-uri 'self';
     form-action 'self';

@@ -34,6 +34,7 @@ export interface BlogRecord {
   ctaButtonLink?: string;
   videoUrl?: string;
   galleryImages?: string[];
+  createdAt?: string;
 }
 
 export const BLOG_CATEGORIES = [
@@ -109,13 +110,204 @@ function slugifyHeading(text: string): string {
     .replace(/\s+/g, "-");
 }
 
-function looksLikeHtml(content: string): boolean {
+export function looksLikeHtml(content: string): boolean {
   const trimmed = content.trim();
-  return /^<(h[1-6]|p|div|section|article|ul|ol|table|blockquote)\b/i.test(trimmed);
+  return /^<(h[1-6]|p|div|section|article|ul|ol|table|blockquote|figure|pre|code|span|strong|em)\b/i.test(
+    trimmed
+  );
+}
+
+const BLOCKED_TAGS_WITH_BODY =
+  /<\s*(script|style|iframe|object|embed|applet|noscript|template|svg|math|form|textarea|select|button)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi;
+
+const BLOCKED_VOID_TAGS =
+  /<\s*(script|style|iframe|object|embed|applet|noscript|template|svg|math|form|input|textarea|select|button|meta|link|base)\b[^>]*\/?>/gi;
+
+const ALLOWED_TAGS = new Set([
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "p",
+  "br",
+  "hr",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "s",
+  "del",
+  "blockquote",
+  "pre",
+  "code",
+  "ul",
+  "ol",
+  "li",
+  "a",
+  "img",
+  "table",
+  "thead",
+  "tbody",
+  "tfoot",
+  "tr",
+  "th",
+  "td",
+  "div",
+  "span",
+  "figure",
+  "figcaption",
+]);
+
+const VOID_TAGS = new Set(["br", "hr", "img"]);
+
+function decodeBasicEntities(val: string): string {
+  return val
+    .replace(/&#(\d+);?/g, (_, dec: string) =>
+      String.fromCharCode(Number(dec))
+    )
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex: string) =>
+      String.fromCharCode(parseInt(hex, 16))
+    )
+    .replace(/&colon;/gi, ":")
+    .replace(/&tab;|&newline;/gi, "");
+}
+
+function isSafeHref(raw: string): boolean {
+  const normalized = decodeBasicEntities(raw)
+    .replace(/[\u0000-\u0020]+/g, "")
+    .trim()
+    .toLowerCase();
+  if (!normalized) return false;
+  if (normalized.startsWith("/") && !normalized.startsWith("//")) return true;
+  if (normalized.startsWith("#")) return true;
+  return (
+    normalized.startsWith("https://") ||
+    normalized.startsWith("http://") ||
+    normalized.startsWith("mailto:") ||
+    normalized.startsWith("tel:")
+  );
+}
+
+function isSafeImgSrc(raw: string): boolean {
+  const normalized = decodeBasicEntities(raw)
+    .replace(/[\u0000-\u0020]+/g, "")
+    .trim();
+  const lower = normalized.toLowerCase();
+  if (!normalized) return false;
+  if (normalized.startsWith("/") && !normalized.startsWith("//")) return true;
+  if (lower.startsWith("https://") || lower.startsWith("http://")) return true;
+  return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(
+    normalized
+  );
+}
+
+function sanitizeTagAttributes(tag: string, rawAttrs: string): string {
+  const kept: string[] = [];
+  let hasBlankTarget = false;
+
+  const attrRegex =
+    /([a-zA-Z0-9:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = attrRegex.exec(rawAttrs)) !== null) {
+    const attrName = match[1].toLowerCase();
+    const attrVal = match[2] ?? match[3] ?? match[4] ?? "";
+
+    // Block all event handlers, inline styles, and unsafe attrs
+    if (attrName.startsWith("on") || attrName === "style" || attrName === "srcdoc") {
+      continue;
+    }
+
+    if (attrName === "id") {
+      const cleanId = attrVal.replace(/[^a-zA-Z0-9_-]/g, "");
+      if (cleanId) kept.push(`id="${cleanId}"`);
+      continue;
+    }
+
+    if (attrName === "class") {
+      const cleanClass = attrVal.replace(/[^a-zA-Z0-9 _-]/g, "").trim();
+      if (cleanClass) kept.push(`class="${cleanClass}"`);
+      continue;
+    }
+
+    if (tag === "a") {
+      if (attrName === "href" && isSafeHref(attrVal)) {
+        kept.push(`href="${escapeHtml(attrVal.trim())}"`);
+      } else if (attrName === "target" && attrVal === "_blank") {
+        hasBlankTarget = true;
+        kept.push(`target="_blank"`);
+      }
+      continue;
+    }
+
+    if (tag === "img") {
+      if (attrName === "src" && isSafeImgSrc(attrVal)) {
+        kept.push(`src="${escapeHtml(attrVal.trim())}"`);
+      } else if (attrName === "alt") {
+        kept.push(`alt="${escapeHtml(attrVal)}"`);
+      } else if (
+        (attrName === "width" || attrName === "height") &&
+        /^\d+$/.test(attrVal.trim())
+      ) {
+        kept.push(`${attrName}="${attrVal.trim()}"`);
+      } else if (attrName === "loading" && (attrVal === "lazy" || attrVal === "eager")) {
+        kept.push(`loading="${attrVal}"`);
+      }
+      continue;
+    }
+
+    if ((tag === "th" || tag === "td") && (attrName === "colspan" || attrName === "rowspan")) {
+      if (/^\d+$/.test(attrVal.trim())) {
+        kept.push(`${attrName}="${attrVal.trim()}"`);
+      }
+    }
+  }
+
+  if (tag === "a" && hasBlankTarget) {
+    kept.push(`rel="noopener noreferrer"`);
+  }
+
+  return kept.length > 0 ? ` ${kept.join(" ")}` : "";
 }
 
 /**
- * Extracts H2 headings for Table of Contents and produces clean semantic HTML
+ * Sanitizes article HTML using a strict tag, attribute, and URL-protocol allowlist
+ * so no scripts, event handlers, or dangerous embeds can run in readers' browsers.
+ */
+export function sanitizeBlogHtml(rawHtml: string): string {
+  if (!rawHtml) return "";
+
+  let clean = rawHtml
+    // Remove HTML comments
+    .replace(/<!--[\s\S]*?-->/g, "")
+    // Remove dangerous tags along with their body content
+    .replace(BLOCKED_TAGS_WITH_BODY, "")
+    // Remove any remaining dangerous self-closing/unclosed tags
+    .replace(BLOCKED_VOID_TAGS, "");
+
+  clean = clean.replace(
+    /<\s*(\/?)\s*([a-zA-Z0-9-]+)([^>]*)>/g,
+    (_, closingSlash: string, rawTag: string, rawAttrs: string) => {
+      const tag = rawTag.toLowerCase();
+      if (!ALLOWED_TAGS.has(tag)) {
+        return "";
+      }
+      if (closingSlash) {
+        return VOID_TAGS.has(tag) ? "" : `</${tag}>`;
+      }
+      const safeAttrs = sanitizeTagAttributes(tag, rawAttrs || "");
+      return VOID_TAGS.has(tag) ? `<${tag}${safeAttrs} />` : `<${tag}${safeAttrs}>`;
+    }
+  );
+
+  return clean;
+}
+
+/**
+ * Extracts H2 headings for Table of Contents and produces sanitized semantic HTML
  * from either Markdown or HTML content.
  */
 export function renderBlogContent(rawContent: string): {
@@ -136,7 +328,8 @@ export function renderBlogContent(rawContent: string): {
   };
 
   if (looksLikeHtml(content)) {
-    const withIds = content.replace(
+    const sanitized = sanitizeBlogHtml(content);
+    const withIds = sanitized.replace(
       /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
       (_, tag: string, attrs: string, inner: string) => {
         const plainText = inner.replace(/<[^>]+>/g, "").trim();
@@ -149,7 +342,7 @@ export function renderBlogContent(rawContent: string): {
         return `<${tag}${cleanedAttrs}>${inner}</${tag}>`;
       }
     );
-    return { html: withIds, headings };
+    return { html: sanitizeBlogHtml(withIds), headings };
   }
 
   const lines = content.split(/\r?\n/);
@@ -278,7 +471,7 @@ export function renderBlogContent(rawContent: string): {
     blocks.push(`<p>${formatInlineMarkdown(paraLines.join(" "))}</p>`);
   }
 
-  return { html: blocks.join("\n"), headings };
+  return { html: sanitizeBlogHtml(blocks.join("\n")), headings };
 }
 
 export const FIRST_BLOG_POST: BlogRecord = {

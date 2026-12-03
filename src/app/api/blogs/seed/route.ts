@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { connectToDatabase } from "@/lib/db";
 import { Blog } from "@/models/Blog";
 import { FIRST_BLOG_POST } from "@/lib/blog-content";
@@ -16,6 +17,9 @@ export async function POST() {
       { $setOnInsert: { ...FIRST_BLOG_POST, date: new Date(FIRST_BLOG_POST.date) } },
       { upsert: true, new: true, runValidators: true },
     );
+
+    revalidatePath("/blog");
+    revalidatePath(`/blog/${FIRST_BLOG_POST.slug}`);
 
     return NextResponse.json(
       {

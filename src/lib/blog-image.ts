@@ -1,14 +1,37 @@
-const fallback = "/blog/why-internship-training-is-important.png";
-const allowedHosts = new Set(["images.unsplash.com", "lh3.googleusercontent.com", "encrypted-tbn0.gstatic.com", "logo.clearbit.com", "res.cloudinary.com"]);
+export const DEFAULT_BLOG_IMAGE = "/blog/why-internship-training-is-important.png";
 
-export function blogImage(...values: (string | undefined | null)[]): string {
-  for (const value of values) {
-    if (!value) continue;
-    if (value.startsWith("/") && !value.startsWith("//")) return value;
+const SAFE_RASTER_DATA_URI =
+  /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i;
+
+export function isLocalBlogAsset(src: string): boolean {
+  return src.startsWith("/") && !src.startsWith("//");
+}
+
+export function resolveBlogImageSrc(
+  primary?: string | null,
+  secondary?: string | null
+): string {
+  for (const candidate of [primary, secondary]) {
+    const src = (candidate || "").trim();
+    if (!src) continue;
+
+    if (isLocalBlogAsset(src)) {
+      return src;
+    }
+
+    if (SAFE_RASTER_DATA_URI.test(src)) {
+      return src;
+    }
+
     try {
-      const url = new URL(value);
-      if (url.protocol === "https:" && allowedHosts.has(url.hostname) && (url.hostname !== "lh3.googleusercontent.com" || url.pathname.startsWith("/a/"))) return value;
-    } catch { /* Try the next image. */ }
+      const parsed = new URL(src);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.toString();
+      }
+    } catch {
+      // Invalid URL — continue to fallback
+    }
   }
-  return fallback;
+
+  return DEFAULT_BLOG_IMAGE;
 }

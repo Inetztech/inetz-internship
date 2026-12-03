@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -14,11 +14,14 @@ import {
   Mail,
   Check,
   Sparkles,
+  Loader2,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { BLOG_CATEGORIES, BlogRecord } from "@/lib/blog-content";
+import { isLocalBlogAsset, resolveBlogImageSrc } from "@/lib/blog-image";
 import { cn } from "@/lib/utils";
-import { blogImage } from "@/lib/blog-image";
 
 function formatArticleDate(dateValue?: string) {
   if (!dateValue) return "01/12/2026";
@@ -44,8 +47,31 @@ export default function BlogClient({
   const [searchInput, setSearchInput] = useState("");
   const [dbBlogs, setDbBlogs] = useState<BlogRecord[]>(initialBlogs);
   const [loading, setLoading] = useState(initialBlogs.length === 0);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
+  const [subscribing, setSubscribing] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
+
+  const fetchBlogs = useCallback(async () => {
+    setFetchError(null);
+    try {
+      const res = await fetch("/api/blogs", { cache: "no-store" });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || "Failed to load blog articles.");
+      }
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        setDbBlogs(data);
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Unable to load blog articles.";
+      console.error(e);
+      setFetchError(msg);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -54,26 +80,19 @@ export default function BlogClient({
       setActiveCategory(catParam);
     }
 
-    const fetchBlogs = async () => {
-      try {
-        const res = await fetch("/api/blogs", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            setDbBlogs(data);
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    };
     fetchBlogs();
-  }, []);
+  }, [fetchBlogs]);
 
   const sortedBlogs = useMemo(() => {
-    return [...dbBlogs].sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-    );
+    return [...dbBlogs].sort((a, b) => {
+      const dateDiff =
+        new Date(b.date).getTime() - new Date(a.date).getTime();
+      if (dateDiff !== 0) return dateDiff;
+      return (
+        new Date(b.createdAt || b.date).getTime() -
+        new Date(a.createdAt || a.date).getTime()
+      );
+    });
   }, [dbBlogs]);
 
   const categoryList = useMemo(() => {
@@ -130,13 +149,33 @@ export default function BlogClient({
     );
   }, [filteredPosts]);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail("");
-    toast.success("Subscribed to Inetz Blog updates!");
-    setTimeout(() => setSubscribed(false), 5000);
+    const cleanEmail = email.trim();
+    if (!cleanEmail || subscribing) return;
+
+    setSubscribing(true);
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, source: "blog-listing" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || "Could not complete subscription. Please try again.");
+        return;
+      }
+
+      setSubscribed(true);
+      setEmail("");
+      toast.success(data.message || "Subscribed to Inetz Blog updates!");
+      setTimeout(() => setSubscribed(false), 5000);
+    } catch {
+      toast.error("Network error while subscribing. Please try again.");
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
@@ -270,9 +309,14 @@ export default function BlogClient({
                 />
                 <button
                   type="submit"
-                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                  disabled={subscribing}
+                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-extrabold text-[11px] uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  {subscribed ? (
+                  {subscribing ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Subscribing...
+                    </>
+                  ) : subscribed ? (
                     <>
                       <Check className="w-3.5 h-3.5" /> Subscribed!
                     </>
@@ -310,6 +354,26 @@ export default function BlogClient({
                   <div className="h-[260px] rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 animate-pulse" />
                 </div>
               </div>
+            ) : fetchError && dbBlogs.length === 0 ? (
+              <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-red-200/80 dark:border-red-900/40 p-10 text-center shadow-xs">
+                <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
+                <h2 className="text-lg font-bold text-[#0B1530] dark:text-white mb-1">
+                  Could not load articles
+                </h2>
+                <p className="text-sm text-slate-500 dark:text-zinc-400 mb-5">
+                  {fetchError}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoading(true);
+                    fetchBlogs();
+                  }}
+                  className="px-5 py-2.5 rounded-xl bg-[#0B192C] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#1C51F9] transition-colors inline-flex items-center gap-2"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> Try Again
+                </button>
+              </div>
             ) : filteredPosts.length === 0 ? (
               <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-12 text-center shadow-xs">
                 <BookOpen className="w-10 h-10 text-slate-300 dark:text-zinc-700 mx-auto mb-3" />
@@ -343,11 +407,21 @@ export default function BlogClient({
                         className="md:w-[45%] relative aspect-[16/10] md:aspect-auto md:min-h-[250px] rounded-xl overflow-hidden bg-slate-100 dark:bg-zinc-800 shrink-0 block"
                       >
                           <Image
-                            src={blogImage(featuredPost.image, featuredPost.mediaUrl)}
+                            src={resolveBlogImageSrc(
+                              featuredPost.image,
+                              featuredPost.mediaUrl
+                            )}
                             alt={featuredPost.title}
                             fill
                             priority
-                            onError={(event) => { event.currentTarget.src = "/blog/why-internship-training-is-important.png"; event.currentTarget.srcset = ""; }}
+                            unoptimized={
+                              !isLocalBlogAsset(
+                                resolveBlogImageSrc(
+                                  featuredPost.image,
+                                  featuredPost.mediaUrl
+                                )
+                              )
+                            }
                             className="object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#F97316] text-white text-[10px] font-extrabold uppercase tracking-wider shadow-md">
@@ -418,10 +492,14 @@ export default function BlogClient({
                           className="sm:w-[240px] md:w-[270px] h-[170px] relative rounded-xl overflow-hidden bg-slate-100 dark:bg-zinc-800 shrink-0 block"
                         >
                             <Image
-                              src={blogImage(post.image, post.mediaUrl)}
+                              src={resolveBlogImageSrc(post.image, post.mediaUrl)}
                               alt={post.title}
                               fill
-                              onError={(event) => { event.currentTarget.src = "/blog/why-internship-training-is-important.png"; event.currentTarget.srcset = ""; }}
+                              unoptimized={
+                                !isLocalBlogAsset(
+                                  resolveBlogImageSrc(post.image, post.mediaUrl)
+                                )
+                              }
                               className="object-cover group-hover:scale-105 transition-transform duration-500"
                             />
                           <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">

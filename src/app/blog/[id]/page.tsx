@@ -29,8 +29,8 @@ import {
   FIRST_BLOG_POST,
   renderBlogContent,
 } from "@/lib/blog-content";
+import { isLocalBlogAsset, resolveBlogImageSrc } from "@/lib/blog-image";
 import mongoose from "mongoose";
-import { blogImage } from "@/lib/blog-image";
 
 export const dynamic = "force-dynamic";
 
@@ -87,7 +87,7 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       type: "article",
-      images: [blogImage(post.mediaUrl, post.image)],
+      images: [resolveBlogImageSrc(post.mediaUrl, post.image)],
     },
   };
 }
@@ -241,10 +241,15 @@ export default async function BlogPost({
               {/* Hero Cover Image */}
                 <div className="relative w-full max-w-[580px] mx-auto aspect-video rounded-2xl overflow-hidden mb-7 border border-slate-200/70 dark:border-zinc-800 shadow-sm">
                   <Image
-                    src={blogImage(post.mediaUrl, post.image)}
+                    src={resolveBlogImageSrc(post.mediaUrl, post.image)}
                     alt={post.title}
                     fill
                     priority
+                    unoptimized={
+                      !isLocalBlogAsset(
+                        resolveBlogImageSrc(post.mediaUrl, post.image)
+                      )
+                    }
                     className="object-cover"
                   />
                 </div>
@@ -376,9 +381,14 @@ export default async function BlogPost({
                       <div className="relative h-36 w-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
                         {rp.image || rp.mediaUrl ? (
                           <Image
-                            src={blogImage(rp.image, rp.mediaUrl)}
+                            src={resolveBlogImageSrc(rp.image, rp.mediaUrl)}
                             alt={rp.title}
                             fill
+                            unoptimized={
+                              !isLocalBlogAsset(
+                                resolveBlogImageSrc(rp.image, rp.mediaUrl)
+                              )
+                            }
                             className="object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
