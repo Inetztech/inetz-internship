@@ -185,7 +185,7 @@ compact, professional, light, and blue-accented.
 - Blogs: `src/app/blog`, admin journals, `/api/blogs`, `src/lib/blog-media.server.ts` for S3 uploads.
 - Leads: `/api/send-lead` sends to a Google Sheet, email, and WhatsApp when
   configured.
-- Certificates: `/certificate` and `/api/certificate/data`.
+- Certificates: `/certificate` and the admin-authorized `/api/certificate/data`; the enrollment's saved installments must cover its positive total billing before a certificate can be viewed or printed.
 - Syllabus tools: `/api/process-syllabus` uses Gemini; `/api/download-pdf`
   serves generated/static PDFs.
 

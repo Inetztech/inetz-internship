@@ -79,6 +79,7 @@ export default function EditStudentModal({
     student.pendingAmount <= 0 || student.feesStatus === "Clear" || student.feesStatus === "Fully Paid"
       ? "Clear"
       : "Pending";
+  const certificateEligible = Number.isFinite(student.totalBilling) && student.totalBilling > 0 && Number.isFinite(student.totalCollection) && student.totalCollection >= student.totalBilling;
   const joinedDate = student.doj && !Number.isNaN(Date.parse(student.doj))
     ? new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(student.doj))
     : null;
@@ -459,14 +460,17 @@ export default function EditStudentModal({
               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
                 <button
                   type="button"
+                  disabled={!certificateEligible}
+                  title={!certificateEligible ? "Full payment is required to generate a certificate." : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     setIsCertModalOpen(true);
                   }}
-                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all cursor-pointer"
+                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Award size={15} /> Generate Certificate
                 </button>
+                {!certificateEligible && <p className="text-xs text-amber-700">Full payment is required to generate a certificate.</p>}
 
                 <button
                   type="button"

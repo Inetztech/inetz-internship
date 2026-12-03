@@ -18,7 +18,7 @@ export default function CertificatePage() {
     if (!id) return;
     fetch(`/api/certificate/data?id=${encodeURIComponent(id)}`)
       .then(async (res) => { const data = await res.json(); if (!res.ok || !data.success || !data.student) throw new Error(data.error || "Certificate record not found."); setStudent(data.student); })
-      .catch(() => setError("Could not load the certificate record."))
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load the certificate record."))
       .finally(() => setLoading(false));
   }, [id]);
   if (loading) return <div className="flex min-h-screen items-center justify-center gap-2 bg-slate-950 text-white"><Loader2 className="animate-spin" size={20} /> Loading certificate…</div>;
