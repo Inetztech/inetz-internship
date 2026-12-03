@@ -5,8 +5,8 @@ const cspHeader = `
     script-src 'self' 'unsafe-eval' 'unsafe-inline' https://checkout.razorpay.com https://www.googletagmanager.com;
     style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
     style-src-elem 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
-    font-src 'self' data: https://cdn.jsdelivr.net;
-    img-src 'self' blob: data: https://images.unsplash.com https://lh3.googleusercontent.com https://encrypted-tbn0.gstatic.com https://logo.clearbit.com https://autocomplete.clearbit.com https://cdn.jsdelivr.net;
+    font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net;
+    img-src 'self' blob: data: https://images.unsplash.com https://lh3.googleusercontent.com https://encrypted-tbn0.gstatic.com https://logo.clearbit.com https://autocomplete.clearbit.com https://cdn.jsdelivr.net https://res.cloudinary.com;
     object-src 'none';
     base-uri 'self';
     form-action 'self';
@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "logo.clearbit.com",
+      },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
       },
     ],
   },

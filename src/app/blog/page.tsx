@@ -1,28 +1,50 @@
 import { Metadata } from "next";
 import BlogClient from "./BlogClient";
+import { connectToDatabase } from "@/lib/db";
+import { Blog } from "@/models/Blog";
+import { BlogRecord, FIRST_BLOG_POST } from "@/lib/blog-content";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Blogs & Events | iNetz Technologies",
-  description: "Stay updated with the latest from iNetz Technologies. Read about our student projects, Java, Python, and MERN stack internships, technical workshops, tech achievements, and life at our Chennai campus.",
-  keywords: "Java Training Chennai, MERN Stack Internship, Python Courses, DevOps Training, Software Engineering Internships, Tech Projects, Student Achievements, UI/UX Design Workshop, Tech Internships Chennai, Web Development Bootcamps",
+  title: "Inetz Blog — Tech Articles, Career Tips & Guides | iNetz Technologies",
+  description:
+    "Discover the latest tech articles, internship career guidance, and programming guides from iNetz Technologies Chennai to stay updated with industry trends.",
+  keywords:
+    "Internship Training in Chennai, College Student Internships, Java Full Stack, MERN Stack Internship, Python Training, AI ML Internships Chennai, iNetz Technologies Blog",
   openGraph: {
-    title: "Blogs & Events | iNetz Technologies",
-    description: "Stay updated with the latest from iNetz Technologies. Read about our student projects, Java, Python, and MERN stack internships.",
+    title: "Inetz Blog — Tech Articles, Career Tips & Guides",
+    description:
+      "Discover the latest tech articles, career advice, and programming guides from iNetz Technologies Chennai.",
     url: "https://inetztech.com/blog",
     siteName: "iNetz Technologies",
     images: [
       {
-        url: "https://inetztech.com/logo.png",
+        url: "/blog/why-internship-training-is-important.png",
         width: 1200,
-        height: 630,
+        height: 675,
         alt: "iNetz Technologies Blog",
-      }
+      },
     ],
     locale: "en_IN",
     type: "website",
-  }
+  },
 };
 
-export default function BlogPage() {
-  return <BlogClient />;
+export default async function BlogPage() {
+  let initialBlogs: BlogRecord[] = [];
+  try {
+    if (process.env.MONGODB_URI) {
+      await connectToDatabase();
+      const docs = await Blog.find({}).sort({ date: -1, createdAt: -1 }).lean();
+      initialBlogs = JSON.parse(JSON.stringify(docs));
+    } else {
+      initialBlogs = [FIRST_BLOG_POST];
+    }
+  } catch (error) {
+    console.error("BlogPage SSR fetch skipped/failed:", error);
+    initialBlogs = [FIRST_BLOG_POST];
+  }
+
+  return <BlogClient initialBlogs={initialBlogs} />;
 }
