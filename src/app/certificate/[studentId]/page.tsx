@@ -7,6 +7,22 @@ import Link from "next/link";
 
 type CertificateStudent = { name?: string; domain?: string };
 
+function Laurel({ mirrored = false }: { mirrored?: boolean }) {
+  return <svg className={`certificate-laurel${mirrored ? " certificate-laurel-right" : ""}`} viewBox="0 0 65 115" aria-hidden="true">
+    <path d="M61 111 C34 105 16 87 12 65 C8 43 19 19 45 3" fill="none" stroke="#bd8c38" strokeWidth="1.2" />
+    <g fill="#c79a4a">
+      <path d="M44 4 C48 0 56 0 61 0 C56 6 51 11 41 12 C41 9 42 6 44 4Z" />
+      <path d="M34 12 C32 6 33 2 37 0 C39 6 39 11 36 16Z" /><path d="M34 17 C39 10 46 9 51 10 C47 16 41 20 34 20Z" />
+      <path d="M25 23 C21 16 22 10 25 7 C29 13 30 19 28 25Z" /><path d="M25 29 C30 22 37 21 42 22 C38 28 32 32 25 32Z" />
+      <path d="M18 36 C13 30 13 23 15 20 C20 25 22 31 21 38Z" /><path d="M18 42 C22 35 29 33 34 33 C31 40 25 44 18 45Z" />
+      <path d="M13 50 C7 44 5 37 7 33 C13 38 16 44 16 51Z" /><path d="M13 57 C17 49 23 47 29 47 C26 54 20 58 13 60Z" />
+      <path d="M13 65 C5 60 2 54 2 50 C9 53 14 58 16 66Z" /><path d="M16 72 C18 64 24 61 30 60 C28 68 23 72 16 75Z" />
+      <path d="M19 79 C10 76 5 70 4 66 C12 67 18 72 22 80Z" /><path d="M25 87 C25 79 30 75 36 73 C36 80 32 85 27 89Z" />
+      <path d="M29 92 C20 91 13 86 11 82 C19 82 26 86 32 93Z" /><path d="M40 101 C31 102 24 99 20 95 C29 94 36 96 42 102Z" />
+    </g>
+  </svg>;
+}
+
 export default function CertificatePage() {
   const params = useParams();
   const search = useSearchParams();
@@ -35,12 +51,12 @@ export default function CertificatePage() {
       .certificate-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       .certificate-content{position:absolute;inset:30px 65px 55px;display:flex;flex-direction:column;align-items:center;text-align:center}
       .certificate-logo{width:225px;height:118px;object-fit:contain}
-      .certificate-heading{position:relative;display:flex;justify-content:center;align-items:center;gap:12px;width:100%}.certificate-laurel{width:46px;height:91px;flex:none}.certificate-laurel-right{transform:scaleX(-1)}
+      .certificate-heading{position:relative;display:flex;justify-content:center;align-items:center;gap:12px;width:100%}.certificate-laurel{width:48px;height:85px;flex:none}.certificate-laurel-right{transform:scaleX(-1)}
       .certificate-title{margin:0;font-size:71px;line-height:1;letter-spacing:0;font-weight:400}
       .certificate-subtitle{margin:5px 0 0;color:#ac7c29;font-size:21px;font-weight:bold;letter-spacing:.22em;text-transform:uppercase}.certificate-subtitle:before,.certificate-subtitle:after{content:'';display:inline-block;width:46px;vertical-align:middle;border-top:1px solid #b88936;margin:0 14px}
       .certificate-divider{width:290px;border-top:1px solid #b88936;margin:17px auto 19px;position:relative}.certificate-divider:after{content:'';position:absolute;width:10px;height:10px;background:#b88936;transform:rotate(45deg);top:-5px;left:calc(50% - 5px);box-shadow:0 0 0 8px white}
       .certificate-intro{font-size:21px;font-style:italic;margin:0 0 12px}.certificate-name{font-size:48px;line-height:1.1;text-transform:uppercase;border-bottom:1px solid #b88936;padding:0 30px 8px;width:560px;max-width:100%;overflow-wrap:anywhere}
-      .certificate-completed{font-size:20px;margin:11px 0 9px}.certificate-domain{position:relative;display:flex;align-items:center;justify-content:center;padding:5px 30px;font-size:32px;font-weight:bold;line-height:1.1;text-transform:uppercase;width:360px;max-width:720px;min-height:46px}.certificate-domain svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+      .certificate-completed{font-size:20px;margin:11px 0 9px}.certificate-domain{position:relative;display:flex;align-items:center;justify-content:center;padding:5px 30px;font-weight:bold;line-height:1.1;text-transform:uppercase;width:max-content;min-width:360px;max-width:720px;min-height:46px;white-space:nowrap}.certificate-domain svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       .certificate-dates{color:#b08130;font-size:20px;font-weight:bold;margin:10px 0 0}.certificate-description{max-width:700px;font-size:18px;line-height:1.3;font-style:italic;margin:14px 0 0}
       .certificate-footer{margin-top:auto;width:78%;display:flex;justify-content:space-between;align-items:end;gap:24px}.certificate-signature{width:255px}.certificate-signature-images{display:flex;align-items:center;justify-content:center;gap:5px}.certificate-signature-images img:first-child{width:150px;height:62px;object-fit:contain}.certificate-signature-images img:last-child{width:68px;height:68px;object-fit:contain}.certificate-signature-line{border-top:1px solid #b88936;padding-top:5px;font-weight:bold;font-size:16px}.certificate-founder{font:12px Arial,sans-serif;letter-spacing:.2em;margin-top:4px}
       @media print{@page{size:A4 landscape;margin:0}body{margin:0!important;background:white!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*{visibility:hidden}body:has(#certificate-canvas) #certificate-canvas,body:has(#certificate-canvas) #certificate-canvas *{visibility:visible}.certificate-screen{padding:0;background:white;display:block}.certificate-actions{display:none}.certificate-viewport{overflow:visible;display:block}#certificate-canvas{position:absolute;top:0;left:0;box-shadow:none;transform-origin:top left;transform:scale(1.02);width:1100px;height:778px}}
@@ -57,9 +73,9 @@ export default function CertificatePage() {
       </svg>
       <div className="certificate-content">
         <img src="/Inetz-logo-removebg1.png" alt="iNetz Technologies" className="certificate-logo" />
-        <div className="certificate-heading"><svg className="certificate-laurel" viewBox="0 0 45 90" aria-hidden="true"><path d="M42 86C10 72 7 38 31 5" fill="none" stroke="#b88936" strokeWidth="1.4"/>{[0,1,2,3,4,5].map((i) => <g key={i} transform={`translate(${11 + i * 3} ${70 - i * 11}) rotate(${-35 + i * 5})`} fill="#c69b4e"><path d="M0 0C-11-5-12-12-10-16C-3-13 0-7 0 0Z"/><path d="M1 0C2-11 8-15 13-15C12-7 8-2 1 0Z"/></g>)}</svg><h1 className="certificate-title">CERTIFICATE</h1><svg className="certificate-laurel certificate-laurel-right" viewBox="0 0 45 90" aria-hidden="true"><path d="M42 86C10 72 7 38 31 5" fill="none" stroke="#b88936" strokeWidth="1.4"/>{[0,1,2,3,4,5].map((i) => <g key={i} transform={`translate(${11 + i * 3} ${70 - i * 11}) rotate(${-35 + i * 5})`} fill="#c69b4e"><path d="M0 0C-11-5-12-12-10-16C-3-13 0-7 0 0Z"/><path d="M1 0C2-11 8-15 13-15C12-7 8-2 1 0Z"/></g>)}</svg></div><p className="certificate-subtitle">OF {type === "course" ? "COURSE COMPLETION" : "INTERNSHIP"}</p><div className="certificate-divider" />
+        <div className="certificate-heading"><Laurel /><h1 className="certificate-title">CERTIFICATE</h1><Laurel mirrored /></div><p className="certificate-subtitle">OF {type === "course" ? "COURSE COMPLETION" : "INTERNSHIP"}</p><div className="certificate-divider" />
         <p className="certificate-intro">This is to certify that</p><div className="certificate-name">{student.name || "—"}</div>
-        <p className="certificate-completed">has successfully completed the {type} training in</p><div className="certificate-domain"><svg viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M12 1H348Q350 9 359 12V34Q350 37 348 45H12Q10 37 1 34V12Q10 9 12 1Z" fill="none" stroke="#b88936" strokeWidth="1.3" vectorEffect="non-scaling-stroke"/></svg>{program}</div>
+        <p className="certificate-completed">has successfully completed the {type} training in</p><div className="certificate-domain" style={{ fontSize: `${Math.min(32, 660 / (program.length * 1.05))}px` }}><svg viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M12 1H348Q350 9 359 12V34Q350 37 348 45H12Q10 37 1 34V12Q10 9 12 1Z" fill="none" stroke="#b88936" strokeWidth="1.3" vectorEffect="non-scaling-stroke"/></svg>{program}</div>
         <p className="certificate-dates">{formatDate(search.get("from"))} &nbsp;–&nbsp; {formatDate(search.get("to"))}</p>
         <p className="certificate-description">Throughout the {type}, the participant demonstrated satisfactory performance, dedication, conduct and active participation in technical activities.</p>
         <div className="certificate-footer"><div /><div className="certificate-signature"><div className="certificate-signature-images"><img src="/certificate/1000508417.png" alt="C. Senthil Kumar's signature"/><img src="/certificate/stamp.jpg.jpeg" alt="iNetz Technologies seal"/></div><div className="certificate-signature-line">C. SENTHIL KUMAR</div><div className="certificate-founder">CEO &amp; FOUNDER</div></div></div>
