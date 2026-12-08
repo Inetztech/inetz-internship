@@ -67,7 +67,6 @@ export async function GET() {
     ]);
 
     const enrollmentData = enrollments[0];
-    // ponytail: legacy installments lack createdAt; parse their display dates until payment timestamps are backfilled.
     const collections = summarizePayments(paymentRows, from, todayStart, tomorrowStart);
     const series = fillMonthlySeries(months, enrollmentData.admissions, collections.monthly);
     const monthAdmissions = enrollmentData.currentAdmissions[0]?.count || 0;

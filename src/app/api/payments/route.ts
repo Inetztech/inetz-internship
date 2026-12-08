@@ -36,7 +36,7 @@ export async function GET(req: Request) {
   const transactions = enrollments.flatMap((enrollment) => {
     const user = enrollment.userId as unknown as { name: string; phone: string; college?: string }; let paidBefore = 0;
     return enrollment.installments.map((installment) => { const row = { receiptNo: installment.receiptNo, date: installment.date, name: user.name, phone: user.phone, college: user.college || "N/A", type: enrollment.type, domain: enrollment.domain, courseName: enrollment.duration, paidAmount: installment.paidAmount, paymentMethod: installment.paymentMethod, transactionId: installment.transactionId, billingBy: installment.billingBy, totalCoursePayment: enrollment.totalBilling, alreadyPaidAmount: paidBefore, balanceAmount: Math.max(0, enrollment.totalBilling - paidBefore - installment.paidAmount), createdAt: installment.createdAt }; paidBefore += installment.paidAmount; return row; });
-  }).sort((a, b) => (paymentDate({ date: b.date, paidAmount: b.paidAmount })?.getTime() || paymentDate(b)?.getTime() || 0) - (paymentDate({ date: a.date, paidAmount: a.paidAmount })?.getTime() || paymentDate(a)?.getTime() || 0) || new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+  }).sort((a, b) => (paymentDate(b)?.getTime() || 0) - (paymentDate(a)?.getTime() || 0) || new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
   const page = Math.max(1, Number(params.get("page")) || 1); const limit = Math.max(1, Number(params.get("limit")) || 20); const search = params.get("search")?.toLowerCase() || "";
   const isToday = params.get("today") === "true";
   const start = isToday ? reportingWindow().todayStart : params.get("startDate") ? indiaDayStart(params.get("startDate")!) : null;

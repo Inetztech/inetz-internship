@@ -20,10 +20,6 @@ export function durationGroup(value: string): "sixMonths" | "threeMonths" | "oth
 const monthsByName = new Map(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].map((name, index) => [name, index]));
 
 export function paymentDate(payment: PaymentEntry): Date | null {
-  if (payment.createdAt) {
-    const timestamp = new Date(payment.createdAt);
-    if (!Number.isNaN(timestamp.getTime())) return timestamp;
-  }
   const match = /^(\d{1,2})\s+([A-Za-z]{3,4})\s+(\d{4})$/.exec(payment.date?.trim() || "");
   if (!match) return null;
   const day = Number(match[1]);

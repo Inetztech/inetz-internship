@@ -15,12 +15,15 @@ assert.equal(series.find((month) => month.key === "2025-12")?.collected, 500);
 assert.equal(series.find((month) => month.key === "2026-01")?.admissions, 0);
 assert.equal(paymentDate({ paidAmount: 100, date: "16 Sept 2026" })?.toISOString(), "2026-09-15T18:30:00.000Z");
 assert.equal(paymentDate({ paidAmount: 100, date: "31 Feb 2026" }), null);
+assert.equal(paymentDate({ paidAmount: 100, createdAt: "2026-12-08T04:00:00Z", date: "07 Dec 2026" })?.toISOString(), "2026-12-06T18:30:00.000Z");
+assert.equal(paymentDate({ paidAmount: 100, createdAt: "2026-12-08T04:00:00Z" }), null);
 const collections = summarizePayments([
   { paidAmount: 500, date: "20 Dec 2025" },
   { paidAmount: 200, createdAt: "2026-01-01T08:00:00Z", date: "20 Dec 2025" },
+  { paidAmount: 300, createdAt: "2025-12-31T17:00:00Z", date: "01 Jan 2026" },
 ], window.from, window.todayStart, window.tomorrowStart);
-assert.deepEqual(collections.monthly, [{ _id: "2025-12", collected: 500 }, { _id: "2026-01", collected: 200 }]);
-assert.equal(collections.today, 200);
+assert.deepEqual(collections.monthly, [{ _id: "2025-12", collected: 700 }, { _id: "2026-01", collected: 300 }]);
+assert.equal(collections.today, 300);
 assert.deepEqual(admissionChange(12, 10), { direction: "up", label: "20%" });
 assert.deepEqual(admissionChange(8, 10), { direction: "down", label: "20%" });
 assert.equal(durationGroup("6 Months"), "sixMonths");
