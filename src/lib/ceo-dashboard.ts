@@ -31,6 +31,16 @@ export function paymentDate(payment: PaymentEntry): Date | null {
   return indiaDate.getUTCFullYear() === year && indiaDate.getUTCMonth() === month && indiaDate.getUTCDate() === day ? date : null;
 }
 
+export function firstPaymentDate(payments: readonly PaymentEntry[]): Date | null {
+  let first: Date | null = null;
+  for (const payment of payments || []) {
+    if (!Number.isFinite(payment.paidAmount) || payment.paidAmount <= 0) continue;
+    const date = paymentDate(payment);
+    if (date && (!first || date < first)) first = date;
+  }
+  return first;
+}
+
 export function reportingWindow(now = new Date()) {
   const indiaNow = new Date(now.getTime() + 330 * 60_000);
   const year = indiaNow.getUTCFullYear();

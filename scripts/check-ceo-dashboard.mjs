@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { admissionChange, durationGroup, fillMonthlySeries, paymentDate, reportingWindow, summarizePayments } from "../src/lib/ceo-dashboard.ts";
+import { admissionChange, durationGroup, fillMonthlySeries, firstPaymentDate, paymentDate, reportingWindow, summarizePayments } from "../src/lib/ceo-dashboard.ts";
 
 const window = reportingWindow(new Date("2026-01-01T00:00:00Z"));
 assert.equal(window.currentMonth, "2026-01");
@@ -17,6 +17,9 @@ assert.equal(paymentDate({ paidAmount: 100, date: "16 Sept 2026" })?.toISOString
 assert.equal(paymentDate({ paidAmount: 100, date: "31 Feb 2026" }), null);
 assert.equal(paymentDate({ paidAmount: 100, createdAt: "2026-12-08T04:00:00Z", date: "07 Dec 2026" })?.toISOString(), "2026-12-06T18:30:00.000Z");
 assert.equal(paymentDate({ paidAmount: 100, createdAt: "2026-12-08T04:00:00Z" }), null);
+assert.equal(firstPaymentDate([{ paidAmount: 500, date: "08 Dec 2026" }, { paidAmount: 1000, date: "07 Dec 2026" }])?.toISOString(), "2026-12-06T18:30:00.000Z");
+assert.equal(firstPaymentDate([{ paidAmount: 0, date: "01 Dec 2026" }, { paidAmount: 100, date: "08 Dec 2026" }])?.toISOString(), "2026-12-07T18:30:00.000Z");
+assert.equal(firstPaymentDate([]), null);
 const collections = summarizePayments([
   { paidAmount: 500, date: "20 Dec 2025" },
   { paidAmount: 200, createdAt: "2026-01-01T08:00:00Z", date: "20 Dec 2025" },

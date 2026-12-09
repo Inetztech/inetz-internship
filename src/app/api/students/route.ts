@@ -10,6 +10,8 @@ import { setEnrollmentStatus } from "@/lib/enrollment-status";
 import { deletionBlockReason } from "@/lib/student-deletion";
 import {
   reportingWindow,
+  firstPaymentDate,
+  type PaymentEntry,
   sixMonthDuration,
   threeMonthDuration,
 } from "@/lib/ceo-dashboard";
@@ -42,6 +44,7 @@ const flatten = (enrollment: Record<string, unknown>) => {
     college: user?.college || "N/A",
     degree: user?.degree || "",
     doj: enrollment.joinedAt,
+    admissionDate: firstPaymentDate((enrollment.installments || []) as PaymentEntry[]),
   };
 };
 
@@ -98,12 +101,11 @@ export async function GET(req: Request) {
   const joiningDate = params.get("joiningDate")?.trim();
   const fromDate = params.get("fromDate")?.trim();
   const toDate = params.get("toDate")?.trim();
-  if (params.get("joinedToday") === "true") {
+  if (params.get("admittedToday") === "true" || params.get("admittedThisMonth") === "true") {
     const { todayStart, tomorrowStart } = reportingWindow();
-    query.joinedAt = { $gte: todayStart, $lt: tomorrowStart };
-  } else if (params.get("joinedThisMonth") === "true") {
-    const { monthStart, tomorrowStart } = reportingWindow();
-    query.joinedAt = { $gte: monthStart, $lt: tomorrowStart };
+    const start = params.get("admittedToday") === "true" ? todayStart : reportingWindow().monthStart;
+    const candidates = await Enrollment.find(query).select("installments.paidAmount installments.date").lean();
+    query._id = { $in: candidates.filter((entry) => { const admitted = firstPaymentDate(entry.installments || []); return admitted && admitted >= start && admitted < tomorrowStart; }).map((entry) => entry._id) };
   } else if (joiningDate) {
     const start = day(joiningDate);
     if (!start)
@@ -422,10 +424,11 @@ export async function POST(req: Request) {
         ? [
             {
               receiptNo: `IT-ADM-${Date.now()}`,
-              date: joinedAt.toLocaleDateString("en-IN", {
+              date: new Date().toLocaleDateString("en-IN", {
                 day: "2-digit",
                 month: "short",
                 year: "numeric",
+                timeZone: "Asia/Kolkata",
               }),
               paidAmount: paid,
               paymentMethod,
@@ -563,6 +566,14 @@ export async function PUT(req: Request) {
       { success: false, error: "Select Active, Completed, or Cancelled." },
       { status: 400 },
     );
+  let joiningDate: Date | undefined;
+  if (body.joiningDate !== undefined) {
+    if (typeof body.joiningDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.joiningDate))
+      return NextResponse.json({ success: false, error: "Enter a valid class joining date." }, { status: 400 });
+    joiningDate = new Date(`${body.joiningDate}T00:00:00.000Z`);
+    if (Number.isNaN(joiningDate.getTime()) || joiningDate.toISOString().slice(0, 10) !== body.joiningDate)
+      return NextResponse.json({ success: false, error: "Enter a valid class joining date." }, { status: 400 });
+  }
   let selectedProgram;
   if (
     body.programId !== undefined &&
@@ -657,6 +668,7 @@ export async function PUT(req: Request) {
   enrollment.totalBilling = body.clearFees
     ? enrollment.totalCollection
     : requestedBilling;
+  if (joiningDate) enrollment.joinedAt = joiningDate;
   if (body.notes !== undefined) enrollment.notes = String(body.notes).trim();
   if (selectedProgram) {
     enrollment.offeringId = selectedProgram._id;

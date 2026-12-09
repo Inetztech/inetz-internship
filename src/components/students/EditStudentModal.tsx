@@ -5,6 +5,7 @@ import { X, Save, Trash2, Loader2, Award } from "lucide-react";
 import { StudentRecord } from "./StudentTable";
 import axios from "axios";
 import GenerateCertificateModal from "../GenerateCertificateModal";
+import { toast } from "sonner";
 
 interface EditStudentModalProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ export default function EditStudentModal({
     college: "",
     domain: "",
     duration: "",
+    joiningDate: "",
     status: "active" as "active" | "completed" | "cancelled",
     totalBilling: 0,
     certificateStatus: "Pending",
@@ -51,6 +53,7 @@ export default function EditStudentModal({
         college: student.college || "",
         domain: student.domain || "",
         duration: student.duration || "",
+        joiningDate: student.doj && !Number.isNaN(Date.parse(student.doj)) ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(student.doj)) : "",
         status: student.status === "completed" || student.status === "cancelled" ? student.status : "active",
         totalBilling: student.totalBilling || 0,
         certificateStatus: student.certificateStatus || "Pending",
@@ -81,8 +84,9 @@ export default function EditStudentModal({
       : "Pending";
   const certificateEligible = Number.isFinite(student.totalBilling) && student.totalBilling > 0 && Number.isFinite(student.totalCollection) && student.totalCollection >= student.totalBilling;
   const joinedDate = student.doj && !Number.isNaN(Date.parse(student.doj))
-    ? new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(student.doj))
+    ? new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(student.doj))
     : null;
+  const originalJoiningDate = student.doj && !Number.isNaN(Date.parse(student.doj)) ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(student.doj)) : "";
 
   const handleSaveChanges = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,6 +98,7 @@ export default function EditStudentModal({
         email: editForm.email.trim(),
         phone: editForm.phone.trim(),
         college: editForm.college.trim(),
+        ...(editForm.joiningDate !== originalJoiningDate ? { joiningDate: editForm.joiningDate } : {}),
         ...(programId && programId !== student.offeringId ? { programId } : {}),
         status: editForm.status,
         totalBilling: Number(editForm.totalBilling),
@@ -286,6 +291,10 @@ export default function EditStudentModal({
                     <option value="cancelled">Cancelled</option>
                   </select>
                 </div>
+                <div>
+                  <label htmlFor="class-joining-date" className="text-[10px] font-bold text-zinc-400 uppercase ml-1">Class joining date</label>
+                  <input id="class-joining-date" type="date" required value={editForm.joiningDate} onChange={(e) => setEditForm({ ...editForm, joiningDate: e.target.value })} className="w-full mt-1 px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-800 outline-none focus:bg-white focus:border-emerald-500" />
+                </div>
               </div>
             </div>
 
@@ -460,17 +469,20 @@ export default function EditStudentModal({
               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
                 <button
                   type="button"
-                  disabled={!certificateEligible}
+                  aria-disabled={!certificateEligible}
                   title={!certificateEligible ? "Full payment is required to generate a certificate." : undefined}
                   onClick={(e) => {
                     e.preventDefault();
+                    if (!certificateEligible) {
+                      toast.error("Full payment is required to generate a certificate.");
+                      return;
+                    }
                     setIsCertModalOpen(true);
                   }}
-                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
                 >
                   <Award size={15} /> Generate Certificate
                 </button>
-                {!certificateEligible && <p className="text-xs text-amber-700">Full payment is required to generate a certificate.</p>}
 
                 <button
                   type="button"

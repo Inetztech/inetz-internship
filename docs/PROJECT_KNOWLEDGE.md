@@ -168,7 +168,7 @@ compact, professional, light, and blue-accented.
   `/api/programs`, `/api/catalog`, `Program` model.
 - Admin: `src/app/admin/page.tsx`; executive overview, tracks, students,
   transactions, journals. `/api/admin/overview` reads enrolled `Enrollment`
-  totals, admissions by `joinedAt`, and collections by the installment's recorded payment date in India time. Payments without a valid payment date are excluded from date-based totals;
+  totals, admissions by the first positive installment's payment date, and collections by the installment's recorded payment date in India time. `joinedAt` is the separately editable class joining date. Payments without a valid payment date are excluded from date-based totals;
   `/api/tracks`, `/api/students`, `/api/payments`, `/api/blogs` serve the other tabs.
   Admins set an enrollment's existing active/completed/cancelled status in the
   student edit modal; cancelled records remain accessible through the directory

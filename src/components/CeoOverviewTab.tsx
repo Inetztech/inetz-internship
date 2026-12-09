@@ -150,10 +150,10 @@ export default function CeoOverviewTab() {
     if (selectedDuration === "outstanding") params.set("status", "outstanding");
     else if (selectedDuration === "monthAdmissions") {
       params.set("status", "visible");
-      params.set("joinedThisMonth", "true");
+      params.set("admittedThisMonth", "true");
     } else if (selectedDuration === "todayAdmissions") {
       params.set("status", "visible");
-      params.set("joinedToday", "true");
+      params.set("admittedToday", "true");
     } else if (selectedDuration === "activeStudents") {
       params.set("status", "activeAll");
       params.set("uniqueUsers", "true");
@@ -257,7 +257,7 @@ export default function CeoOverviewTab() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <MonthlyChart title="Monthly fee collection" subtitle="Payments by recorded date · last 12 months" series={data.series} field="collected" currency />
-        <MonthlyChart title="Monthly admissions" subtitle="Enrollments by joining month · last 12 months" series={data.series} field="admissions" variant="line" />
+        <MonthlyChart title="Monthly admissions" subtitle="Enrollments by first payment month · last 12 months" series={data.series} field="admissions" variant="line" />
       </div>
       <p className="text-xs text-slate-500">Lifetime totals include all recorded installments. For migrated payments without a timestamp, the chart uses the recorded payment date.</p>
     </div>
@@ -280,7 +280,7 @@ export default function CeoOverviewTab() {
                 ].map(({ label, value, tone }) => <div key={label} className={`rounded-xl border border-slate-200 px-4 py-3 ${tone}`}><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p><p className="mt-1 text-lg font-bold tabular-nums">{money(value)}</p></div>)}
                 {selectedDuration === "activeStudents" && <p className="text-xs text-slate-500 sm:col-span-3">Totals reflect the most recent active enrollment shown for each student.</p>}
               </div>}
-              {durationError ? <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><span>{durationError}</span><button type="button" onClick={() => setDurationRefresh((value) => value + 1)} className="font-semibold underline">Retry</button></div> : <StudentTable students={durationStudents} loading={durationLoading} onOpenEditModal={setSelectedStudent} showJoiningDate />}
+              {durationError ? <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><span>{durationError}</span><button type="button" onClick={() => setDurationRefresh((value) => value + 1)} className="font-semibold underline">Retry</button></div> : <StudentTable students={durationStudents} loading={durationLoading} onOpenEditModal={setSelectedStudent} showJoiningDate showAdmissionDate />}
               {!durationError && <div className="mt-3"><StudentPagination page={durationPage} totalPages={durationPages} onPageChange={setDurationPage} /></div>}
             </div>
           </div>
