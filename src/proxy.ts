@@ -7,7 +7,7 @@ export async function proxy(req: NextRequest) {
   const role = token?.role;
 
   const isAuthRoute = pathname.startsWith("/login") || pathname.startsWith("/register") || pathname.startsWith("/forgot-password");
-  const isAdminRoute = pathname.startsWith("/admin");
+  const isAdminRoute = pathname.startsWith("/admin") || pathname.startsWith("/offer-letter/");
   const isStudentRoute = pathname.startsWith("/student");
   const isProtectedRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/onboarding") ||
     isAdminRoute || isStudentRoute;
@@ -42,6 +42,7 @@ export const config = {
     "/dashboard/:path*",
     "/onboarding/:path*",
     "/admin/:path*",
+    "/offer-letter/:path*",
     "/student/:path*",
     "/login",
     "/register",

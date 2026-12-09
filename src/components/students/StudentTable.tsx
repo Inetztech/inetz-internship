@@ -25,6 +25,7 @@ export interface StudentRecord {
   email: string;
   phone: string;
   college: string;
+  degree?: string;
   domain: string;
   duration: string;
   status: "payment_pending" | "active" | "completed" | "cancelled";

@@ -185,6 +185,7 @@ compact, professional, light, and blue-accented.
 - Leads: `/api/send-lead` sends to a Google Sheet, email, and WhatsApp when
   configured.
 - Certificates: `/certificate` and the admin-authorized `/api/certificate/data`; the enrollment's saved installments must cover its positive total billing before a certificate can be viewed or printed.
+- Offer letters: admin document selection opens `/offer-letter/[studentId]`; `/api/offer-letter/data` authorizes admins and reads the enrollment name. Letter inputs are kept in the preview tab, and offer letters are not subject to the certificate payment rule.
 - Syllabus tools: `/api/process-syllabus` uses Gemini; `/api/download-pdf`
   serves generated/static PDFs.
 

@@ -5,7 +5,6 @@ import { X, Save, Trash2, Loader2, Award } from "lucide-react";
 import { StudentRecord } from "./StudentTable";
 import axios from "axios";
 import GenerateCertificateModal from "../GenerateCertificateModal";
-import { toast } from "sonner";
 
 interface EditStudentModalProps {
   isOpen: boolean;
@@ -148,7 +147,10 @@ export default function EditStudentModal({
           email: editForm.email || student.email,
           domain: editForm.domain || student.domain,
           duration: editForm.duration || student.duration,
+          college: editForm.college || student.college,
+          degree: student.degree || "",
         }}
+        certificateEligible={certificateEligible}
         onClose={() => setIsCertModalOpen(false)}
         onRefresh={onSuccess}
       />}
@@ -469,19 +471,13 @@ export default function EditStudentModal({
               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
                 <button
                   type="button"
-                  aria-disabled={!certificateEligible}
-                  title={!certificateEligible ? "Full payment is required to generate a certificate." : undefined}
                   onClick={(e) => {
                     e.preventDefault();
-                    if (!certificateEligible) {
-                      toast.error("Full payment is required to generate a certificate.");
-                      return;
-                    }
                     setIsCertModalOpen(true);
                   }}
-                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
+                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all"
                 >
-                  <Award size={15} /> Generate Certificate
+                  <Award size={15} /> Documents
                 </button>
 
                 <button

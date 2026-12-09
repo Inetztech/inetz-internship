@@ -20,7 +20,10 @@ interface GenerateCertificateModalProps {
     email: string;
     domain: string;
     duration?: string;
+    college?: string;
+    degree?: string;
   } | null;
+  certificateEligible: boolean;
   onClose: () => void;
   onRefresh?: () => void;
 }
@@ -28,6 +31,7 @@ interface GenerateCertificateModalProps {
 export default function GenerateCertificateModal({
   isOpen,
   student,
+  certificateEligible,
   onClose,
   onRefresh,
 }: GenerateCertificateModalProps) {
@@ -36,6 +40,12 @@ export default function GenerateCertificateModal({
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [programName, setProgramName] = useState("");
+  const [documentType, setDocumentType] = useState<"" | "certificate" | "offer">("");
+  const [company, setCompany] = useState<"inetz" | "keyan">("inetz");
+  const [registration, setRegistration] = useState("");
+  const [degree, setDegree] = useState("");
+  const [college, setCollege] = useState("");
+  const [reportingTime, setReportingTime] = useState("10:00");
   const [dateError, setDateError] = useState("");
   const [emailStatus, setEmailStatus] = useState<{
     type: "success" | "error";
@@ -45,6 +55,10 @@ export default function GenerateCertificateModal({
   if (!isOpen || !student) return null;
 
   const handleDownloadView = () => {
+    if (documentType === "certificate" && !certificateEligible) {
+      setDateError("Full payment is required to generate a certificate.");
+      return;
+    }
     const selectedProgram = programName.trim() || (student.domain.toLowerCase() !== "certificate" ? student.domain : "");
     if (!selectedProgram) {
       setDateError("Enter the program name to display on the certificate.");
@@ -54,6 +68,22 @@ export default function GenerateCertificateModal({
       setDateError("Choose a valid start and end date.");
       return;
     }
+    if (documentType === "offer") {
+      const selectedCollege = college.trim() || student.college || "";
+      const selectedDegree = degree.trim() || student.degree || "";
+      if (!registration.trim() || !selectedDegree || !selectedCollege || !reportingTime) {
+        setDateError("Enter the registration number, degree, college and reporting time.");
+        return;
+      }
+      const preview = window.open("", "_blank");
+      if (!preview) { setDateError("Allow pop-ups to preview the offer letter."); return; }
+      preview.sessionStorage.setItem("inetz-offer-letter", JSON.stringify({ company, registration: registration.trim(), degree: selectedDegree, college: selectedCollege, from: fromDate, to: toDate, program: selectedProgram, reportingTime }));
+      preview.opener = null;
+      preview.location.href = `/offer-letter/${encodeURIComponent(student._id)}`;
+      setDateError("");
+      return;
+    }
+    if (documentType !== "certificate") { setDateError("Select a document type."); return; }
     setDateError("");
     const params = new URLSearchParams({ type: certificateType, from: fromDate, to: toDate, program: selectedProgram });
     window.open(`/certificate/${student._id}?${params}`, "_blank", "noopener,noreferrer");
@@ -96,7 +126,7 @@ export default function GenerateCertificateModal({
 
   return (
     <div className="fixed inset-0 z-[1000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-6 shadow-2xl border border-zinc-100 relative animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 space-y-6 shadow-2xl border border-zinc-100 relative animate-in fade-in zoom-in-95 duration-150">
         
         <button
           type="button"
@@ -111,18 +141,22 @@ export default function GenerateCertificateModal({
             <Award size={24} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-zinc-900">Certificate Options</h2>
+            <h2 className="text-lg font-bold text-zinc-900">Documents</h2>
             <p className="text-xs text-zinc-500">
-              Download/print PDF or email certificate directly to the student
+              Choose an offer letter or certificate to preview and print.
             </p>
           </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="space-y-1 text-xs font-semibold text-zinc-700 sm:col-span-2">Certificate type<select value={certificateType} onChange={(event) => setCertificateType(event.target.value as "internship" | "course")} className="block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm"><option value="internship">Internship</option><option value="course">Course</option></select></label>
+          <label className="space-y-1 text-xs font-semibold text-zinc-700 sm:col-span-2">Document type<select value={documentType} onChange={(event) => { setDocumentType(event.target.value as "" | "certificate" | "offer"); setDateError(""); }} className="block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm"><option value="">Select a document</option><option value="offer">Offer letter</option><option value="certificate" disabled={!certificateEligible}>Certificate{!certificateEligible ? " (full payment required)" : ""}</option></select></label>
+          {documentType === "certificate" && <label className="space-y-1 text-xs font-semibold text-zinc-700 sm:col-span-2">Certificate type<select value={certificateType} onChange={(event) => setCertificateType(event.target.value as "internship" | "course")} className="block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm"><option value="internship">Internship</option><option value="course">Course</option></select></label>}
+          {documentType === "offer" && <><label className="space-y-1 text-xs font-semibold text-zinc-700 sm:col-span-2">Company<select value={company} onChange={(event) => setCompany(event.target.value as "inetz" | "keyan")} className="block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm"><option value="inetz">iNetz Technologies</option><option value="keyan">Keyan Software Solutions</option></select></label><label className="space-y-1 text-xs font-semibold text-zinc-700">Registration number<input value={registration} maxLength={80} onChange={(event) => setRegistration(event.target.value)} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label><label className="space-y-1 text-xs font-semibold text-zinc-700">Degree<input value={degree} maxLength={100} onChange={(event) => setDegree(event.target.value)} placeholder={student.degree || "Enter degree"} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label><label className="space-y-1 text-xs font-semibold text-zinc-700 sm:col-span-2">College<input value={college} maxLength={150} onChange={(event) => setCollege(event.target.value)} placeholder={student.college || "Enter college"} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label><label className="space-y-1 text-xs font-semibold text-zinc-700 sm:col-span-2">Reporting time<input type="time" value={reportingTime} onChange={(event) => setReportingTime(event.target.value)} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label></>}
+          {documentType !== "" && <>
           <label className="space-y-1 text-xs font-semibold text-zinc-700 sm:col-span-2">Program name<input type="text" maxLength={100} value={programName} onChange={(event) => setProgramName(event.target.value)} placeholder={student.domain.toLowerCase() === "certificate" ? "Enter the program name" : student.domain} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label>
           <label className="space-y-1 text-xs font-semibold text-zinc-700">From date<input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label>
           <label className="space-y-1 text-xs font-semibold text-zinc-700">To date<input type="date" value={toDate} min={fromDate || undefined} onChange={(event) => setToDate(event.target.value)} className="block w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm" /></label>
+          </>}
           {dateError && <p role="alert" className="text-xs text-rose-700 sm:col-span-2">{dateError}</p>}
         </div>
 
@@ -159,15 +193,15 @@ export default function GenerateCertificateModal({
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          <button
+          {documentType !== "" && <button
             type="button"
             onClick={handleDownloadView}
             className="w-full py-3 px-4 bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm"
           >
             <Download size={15} /> View / Print PDF <ExternalLink size={12} className="opacity-70" />
-          </button>
+          </button>}
 
-          <button
+          {documentType === "certificate" && <button
             type="button"
             onClick={handleSendEmail}
             disabled={sendingEmail || !student.email}
@@ -182,7 +216,7 @@ export default function GenerateCertificateModal({
                 <Mail size={15} /> Send to Email
               </>
             )}
-          </button>
+          </button>}
         </div>
       </div>
     </div>
