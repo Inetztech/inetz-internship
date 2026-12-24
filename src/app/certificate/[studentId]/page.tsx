@@ -1,11 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowLeft, Download, Loader2 } from "lucide-react";
 import Link from "next/link";
 
 type CertificateStudent = { name?: string; domain?: string };
+
+function CertificateName({ name, keyan }: { name?: string; keyan: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    let size = keyan ? 32 : 48;
+    element.style.fontSize = `${size}px`;
+    element.style.whiteSpace = "nowrap";
+    while (element.scrollWidth > element.clientWidth && size > 14) {
+      element.style.fontSize = `${--size}px`;
+    }
+    if (element.scrollWidth > element.clientWidth) element.style.whiteSpace = "normal";
+  }, [name, keyan]);
+
+  return <div ref={ref} className={keyan ? "keyan-name" : "certificate-name"}>{name || "—"}</div>;
+}
 
 export default function CertificatePage() {
   const params = useParams();
@@ -54,7 +72,7 @@ export default function CertificatePage() {
         <div className="keyan-content">
           <h1 className="keyan-title">Certificate of {type === "course" ? "course completion" : "internship"}</h1>
           <p className="keyan-intro">This certificate is proudly presented to</p>
-          <div className="keyan-name">{student.name || "—"}</div>
+          <CertificateName name={student.name} keyan />
           <p className="keyan-description">for completing the {type === "course" ? "course" : "internship"} training on <strong>{program}</strong> during the period from <strong>{formatDate(search.get("from"))} to {formatDate(search.get("to"))}</strong>. Their conduct and performance were found to be satisfactory.</p>
         </div>
         {years && <div className="keyan-year">{years}</div>}
@@ -62,7 +80,7 @@ export default function CertificatePage() {
         <div className="keyan-founder">C. Senthil Kumar<br />CEO &amp; FOUNDER</div>
       </> : <div className="certificate-content">
         <p className="certificate-subtitle">OF {type === "course" ? "COURSE COMPLETION" : "INTERNSHIP"}</p>
-        <p className="certificate-intro">This is to certify that</p><div className="certificate-name">{student.name || "—"}</div>
+        <p className="certificate-intro">This is to certify that</p><CertificateName name={student.name} keyan={false} />
         <p className="certificate-completed">has successfully completed the {type} training in</p><div className="certificate-domain" style={{ fontSize: `${Math.min(32, 660 / (program.length * 1.05))}px` }}><svg viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M12 1H348Q350 9 359 12V34Q350 37 348 45H12Q10 37 1 34V12Q10 9 12 1Z" fill="none" stroke="#b88936" strokeWidth="1.3" vectorEffect="non-scaling-stroke"/></svg>{program}</div>
         <p className="certificate-dates">{formatDate(search.get("from"))} &nbsp;–&nbsp; {formatDate(search.get("to"))}</p>
         <p className="certificate-description">Throughout the {type}, the participant demonstrated satisfactory performance, dedication, conduct and active participation in technical activities.</p>
