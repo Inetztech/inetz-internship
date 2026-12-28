@@ -16,7 +16,7 @@ export async function GET() {
   try {
     await connectToDatabase();
     const { from, todayStart, tomorrowStart, monthStart, previousMonthStart, previousPeriodEnd, months } = reportingWindow();
-    const [enrollments, paymentRows, statusRows, admissionRows] = await Promise.all([
+    const [enrollments, paymentRows, statusRows, admissionRows, cancelledRows] = await Promise.all([
       Enrollment.aggregate([
         { $match: visibleEnrollments },
         {
@@ -49,6 +49,10 @@ export async function GET() {
         { $group: { _id: null, active: { $sum: "$active" }, inactive: { $sum: { $subtract: [1, "$active"] } } } },
       ]),
       Enrollment.find(visibleEnrollments).select("installments.paidAmount installments.date").lean(),
+      Enrollment.aggregate<{ count: number; billing: number; collected: number; pending: number }>([
+        { $match: { status: "cancelled" } },
+        { $group: { _id: null, count: { $sum: 1 }, billing: { $sum: "$totalBilling" }, collected: { $sum: "$totalCollection" }, pending: { $sum: "$pendingAmount" } } },
+      ]),
     ]);
 
     const enrollmentData = enrollments[0];
@@ -81,6 +85,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       totals: enrollmentData.totals[0] || { students: 0, billing: 0, collected: 0, pending: 0 },
+      cancelled: cancelledRows[0] || { count: 0, billing: 0, collected: 0, pending: 0 },
       today: { admissions: todayAdmissions, collected: collections.today },
       monthAdmissions,
       admissionTrend: { ...admissionChange(monthAdmissions, previousAdmissions), previous: previousAdmissions },

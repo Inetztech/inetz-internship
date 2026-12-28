@@ -257,8 +257,8 @@ export async function GET(req: Request) {
       duesCount: stats.duesCount,
       clearCount: total - stats.duesCount,
       byDuration: {
-        "6 Months": durationStats(/^6\s*months?$/i),
-        "3 Months": durationStats(/^3\s*months?$/i),
+        "6 Months": durationStats(sixMonthDuration),
+        "3 Months": durationStats(threeMonthDuration),
         "Short Term (1W / 2W / 3W / 1M)": durationStats(
           /^(1|2|3)\s*weeks?$|^1\s*months?$/i,
         ),

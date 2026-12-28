@@ -17,6 +17,7 @@ interface MoneyStats {
 
 interface OverviewData {
   totals: { students: number; billing: number; collected: number; pending: number };
+  cancelled: { count: number; billing: number; collected: number; pending: number };
   today: { admissions: number; collected: number };
   monthAdmissions: number;
   admissionTrend: { direction: "up" | "down" | "flat"; label: string; previous: number };
@@ -108,7 +109,7 @@ export default function CeoOverviewTab() {
   const [durationStudents, setDurationStudents] = useState<StudentRecord[]>([]);
   const [durationPages, setDurationPages] = useState(1);
   const [durationTotal, setDurationTotal] = useState(0);
-  const [listSummary, setListSummary] = useState<{ totalBilling: number; totalCollected: number; totalPending: number } | null>(null);
+  const [listSummary, setListSummary] = useState<{ totalBilling: number; totalCollected: number; totalPending: number; byDuration: { "3 Months": { count: number }; "6 Months": { count: number } } } | null>(null);
   const [durationLoading, setDurationLoading] = useState(false);
   const [durationError, setDurationError] = useState("");
   const [durationRefresh, setDurationRefresh] = useState(0);
@@ -244,6 +245,14 @@ export default function CeoOverviewTab() {
         ))}
       </div>
 
+      <section className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm" aria-label="Cancelled enrollments summary">
+        <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Cancelled enrollments</p><p className="font-bold text-slate-900 tabular-nums">{data.cancelled.count.toLocaleString("en-IN")}</p></div>
+        <div><p className="text-xs text-slate-500">Total fees</p><p className="font-semibold text-slate-900 tabular-nums">{money(data.cancelled.billing)}</p></div>
+        <div><p className="text-xs text-slate-500">Collected</p><p className="font-semibold text-emerald-700 tabular-nums">{money(data.cancelled.collected)}</p></div>
+        <div><p className="text-xs text-slate-500">Remaining balance</p><p className="font-semibold text-amber-700 tabular-nums">{money(data.cancelled.pending)}</p></div>
+        <p className="text-xs text-slate-500">Shown separately from the totals above.</p>
+      </section>
+
       <div className="grid gap-3 lg:grid-cols-3">
         {durationCards.map(({ group, label, stats, tone }) => (
           <section key={label} className="relative min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
@@ -279,6 +288,9 @@ export default function CeoOverviewTab() {
                   { label: "Pending fees", value: listSummary.totalPending, tone: "text-amber-700 bg-amber-50" },
                 ].map(({ label, value, tone }) => <div key={label} className={`rounded-xl border border-slate-200 px-4 py-3 ${tone}`}><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p><p className="mt-1 text-lg font-bold tabular-nums">{money(value)}</p></div>)}
                 {selectedDuration === "activeStudents" && <p className="text-xs text-slate-500 sm:col-span-3">Totals reflect the most recent active enrollment shown for each student.</p>}
+              </div>}
+              {!durationLoading && !durationError && selectedDuration === "monthAdmissions" && listSummary && <div className="mb-4 flex flex-wrap gap-3" aria-label="Admissions by duration">
+                {(["3 Months", "6 Months"] as const).map((duration) => <div key={duration} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600"><span>{duration}:</span> <strong className="tabular-nums text-slate-900">{(listSummary.byDuration?.[duration]?.count ?? 0).toLocaleString("en-IN")}</strong> admissions</div>)}
               </div>}
               {durationError ? <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><span>{durationError}</span><button type="button" onClick={() => setDurationRefresh((value) => value + 1)} className="font-semibold underline">Retry</button></div> : <StudentTable students={durationStudents} loading={durationLoading} onOpenEditModal={setSelectedStudent} showJoiningDate={selectedDuration !== "todayAdmissions"} showAdmissionDate />}
               {!durationError && <div className="mt-3"><StudentPagination page={durationPage} totalPages={durationPages} onPageChange={setDurationPage} /></div>}
