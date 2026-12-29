@@ -182,8 +182,14 @@ compact, professional, light, and blue-accented.
   persisted in `Notification`; `/api/admin/notifications` provides paginated
   history/read state and `/stream` provides single-instance EC2 SSE updates.
 - Blogs: `src/app/blog`, admin journals, `/api/blogs`, `src/lib/blog-media.server.ts` for S3 uploads.
-- Leads: `/api/send-lead` sends to a Google Sheet, email, and WhatsApp when
-  configured.
+- Leads: `/api/send-lead` sends enquiries to email and WhatsApp when configured.
+  `src/lib/internship-lead-sheet.ts` sends new enquiries, registrations,
+  subscriptions, admin enrollments and initiated online applications to the
+  configured Apps Script using source `Internship Website` and a section in
+  `Details`. To display the section in the sheet's Source column, set the
+  Apps Script's Source field to `data.section || data.source` while keeping
+  routing based on `data.source`. Sheet failures are logged and do not roll
+  back the original action.
 - Certificates: `/certificate` and the admin-authorized `/api/certificate/data`; the enrollment's saved installments must cover its positive total billing before a certificate can be viewed or printed.
 - Offer letters: admin document selection opens `/offer-letter/[studentId]`; `/api/offer-letter/data` authorizes admins and reads the enrollment name. Letter inputs are kept in the preview tab, and offer letters are not subject to the certificate payment rule.
 - Syllabus tools: `/api/process-syllabus` uses Gemini; `/api/download-pdf`

@@ -8,6 +8,7 @@ import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 import { normalizeStudentPhone } from "@/lib/admin-student-input";
 import Razorpay from "razorpay";
+import { sendInternshipLeadToSheet } from "@/lib/internship-lead-sheet";
 
 export const runtime = "nodejs";
 
@@ -75,6 +76,7 @@ export async function POST(req: Request) {
     try {
       const order = await razorpay.orders.create({ amount: trackedOrder.amount, currency: "INR", receipt: `rcpt_${trackedOrder._id}`, notes: { enrollmentId: enrollment._id.toString(), userId: user._id.toString() } });
       trackedOrder.orderId = order.id; trackedOrder.status = "created"; await trackedOrder.save();
+      if (!body.balancePayment) await sendInternshipLeadToSheet({ section: "Online application (payment initiated)", name: user.name, phone: user.phone, email: user.email || "", domain: enrollment.domain });
       return NextResponse.json({ success: true, orderId: order.id, amount: order.amount, key: process.env.RAZORPAY_KEY_ID, enrollmentId: enrollment._id }, { status: 201 });
     } catch (error) {
       trackedOrder.status = "failed"; trackedOrder.lockKey = undefined; await trackedOrder.save(); throw error;

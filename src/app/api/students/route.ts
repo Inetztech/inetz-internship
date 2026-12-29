@@ -6,6 +6,7 @@ import RazorpayOrder from "@/models/RazorpayOrder";
 import User from "@/models/user";
 import { ensureStudentId } from "@/lib/student-id";
 import { createAdminNotification } from "@/lib/admin-notifications";
+import { sendInternshipLeadToSheet } from "@/lib/internship-lead-sheet";
 import { setEnrollmentStatus } from "@/lib/enrollment-status";
 import { deletionBlockReason } from "@/lib/student-deletion";
 import {
@@ -459,6 +460,7 @@ export async function POST(req: Request) {
       entityId: enrollment._id.toString(),
       dedupeKey: `enrollment:${enrollment._id}`,
     });
+    await sendInternshipLeadToSheet({ section: isInternalCall ? "Internal enrollment" : body.leadSection === "Admin application form" ? body.leadSection : "Admin add student", name: user.name, phone, email: user.email || "", domain: enrollment.domain });
     return NextResponse.json(
       {
         success: true,
