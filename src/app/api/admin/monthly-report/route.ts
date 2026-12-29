@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/api-auth";
 import { connectToDatabase } from "@/lib/db";
-import { paymentDate, reportingWindow } from "@/lib/ceo-dashboard";
+import { firstPaymentDate, paymentDate, reportingWindow } from "@/lib/ceo-dashboard";
 import Enrollment from "@/models/Enrollment";
 
 export async function GET(req: Request) {
@@ -20,16 +20,16 @@ export async function GET(req: Request) {
     await connectToDatabase();
     const enrollments = await Enrollment.find({ status: { $ne: "cancelled" }, $nor: [{ status: "payment_pending", "installments.0": { $exists: false } }], $or: [{ joinedAt: { $gte: start, $lt: end } }, { "installments.0": { $exists: true } }] }).select("joinedAt totalBilling installments.paidAmount installments.createdAt installments.date").lean();
     for (const enrollment of enrollments) {
-      const joined = enrollment.joinedAt ? new Date(enrollment.joinedAt) : null;
-      const joinedDay = joined && joined >= start && joined < end ? Math.floor((joined.getTime() - start.getTime()) / 86_400_000) : -1;
-      if (joinedDay >= 0) { rows[joinedDay].admissions++; rows[joinedDay].billing += enrollment.totalBilling || 0; }
+      const admitted = firstPaymentDate(enrollment.installments || []);
+      const admissionDay = admitted && admitted >= start && admitted < end ? Math.floor((admitted.getTime() - start.getTime()) / 86_400_000) : -1;
+      if (admissionDay >= 0) { rows[admissionDay].admissions++; rows[admissionDay].billing += enrollment.totalBilling || 0; }
       for (const installment of enrollment.installments || []) {
         const paid = paymentDate(installment);
         if (!paid || paid < start || paid >= end) continue;
         const day = Math.floor((paid.getTime() - start.getTime()) / 86_400_000);
         const amount = installment.paidAmount || 0;
         rows[day].collected += amount;
-        if (day === joinedDay) rows[day].admissionCollected += amount;
+        if (day === admissionDay) rows[day].admissionCollected += amount;
       }
     }
     const totals = rows.reduce((sum, row) => ({ admissions: sum.admissions + row.admissions, billing: sum.billing + row.billing, admissionCollected: sum.admissionCollected + row.admissionCollected, collected: sum.collected + row.collected }), { admissions: 0, billing: 0, admissionCollected: 0, collected: 0 });

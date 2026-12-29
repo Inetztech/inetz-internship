@@ -33,6 +33,7 @@ export default function EditStudentModal({
     college: "",
     domain: "",
     duration: "",
+    joiningDate: "",
     status: "active" as "active" | "completed" | "cancelled",
     totalBilling: 0,
     certificateStatus: "Pending",
@@ -51,6 +52,7 @@ export default function EditStudentModal({
         college: student.college || "",
         domain: student.domain || "",
         duration: student.duration || "",
+        joiningDate: student.doj && !Number.isNaN(Date.parse(student.doj)) ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(student.doj)) : "",
         status: student.status === "completed" || student.status === "cancelled" ? student.status : "active",
         totalBilling: student.totalBilling || 0,
         certificateStatus: student.certificateStatus || "Pending",
@@ -79,9 +81,11 @@ export default function EditStudentModal({
     student.pendingAmount <= 0 || student.feesStatus === "Clear" || student.feesStatus === "Fully Paid"
       ? "Clear"
       : "Pending";
+  const certificateEligible = Number.isFinite(student.totalBilling) && student.totalBilling > 0 && Number.isFinite(student.totalCollection) && student.totalCollection >= student.totalBilling;
   const joinedDate = student.doj && !Number.isNaN(Date.parse(student.doj))
-    ? new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(student.doj))
+    ? new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(student.doj))
     : null;
+  const originalJoiningDate = student.doj && !Number.isNaN(Date.parse(student.doj)) ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(student.doj)) : "";
 
   const handleSaveChanges = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,6 +97,7 @@ export default function EditStudentModal({
         email: editForm.email.trim(),
         phone: editForm.phone.trim(),
         college: editForm.college.trim(),
+        ...(editForm.joiningDate !== originalJoiningDate ? { joiningDate: editForm.joiningDate } : {}),
         ...(programId && programId !== student.offeringId ? { programId } : {}),
         status: editForm.status,
         totalBilling: Number(editForm.totalBilling),
@@ -134,7 +139,7 @@ export default function EditStudentModal({
   return (
     <>
       {/* ────────────────── POPUP CERTIFICATE ACTION MODAL ────────────────── */}
-      <GenerateCertificateModal
+      {isCertModalOpen && <GenerateCertificateModal
         isOpen={isCertModalOpen}
         student={{
           _id: student._id,
@@ -142,10 +147,13 @@ export default function EditStudentModal({
           email: editForm.email || student.email,
           domain: editForm.domain || student.domain,
           duration: editForm.duration || student.duration,
+          college: editForm.college || student.college,
+          degree: student.degree || "",
         }}
+        certificateEligible={certificateEligible}
         onClose={() => setIsCertModalOpen(false)}
         onRefresh={onSuccess}
-      />
+      />}
 
       <div className="fixed inset-0 z-[999] flex justify-end bg-slate-950/35 backdrop-blur-[2px]">
         <aside role="dialog" aria-modal="true" aria-label="Student details" className="flex h-dvh w-full max-w-3xl flex-col overflow-hidden border-l border-slate-200 bg-slate-50 shadow-2xl animate-in slide-in-from-right duration-300">
@@ -284,6 +292,10 @@ export default function EditStudentModal({
                     <option value="completed">Completed</option>
                     <option value="cancelled">Cancelled</option>
                   </select>
+                </div>
+                <div>
+                  <label htmlFor="class-joining-date" className="text-[10px] font-bold text-zinc-400 uppercase ml-1">Class joining date</label>
+                  <input id="class-joining-date" type="date" required value={editForm.joiningDate} onChange={(e) => setEditForm({ ...editForm, joiningDate: e.target.value })} className="w-full mt-1 px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-800 outline-none focus:bg-white focus:border-emerald-500" />
                 </div>
               </div>
             </div>
@@ -463,9 +475,9 @@ export default function EditStudentModal({
                     e.preventDefault();
                     setIsCertModalOpen(true);
                   }}
-                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all cursor-pointer"
+                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all"
                 >
-                  <Award size={15} /> Generate Certificate
+                  <Award size={15} /> Documents
                 </button>
 
                 <button

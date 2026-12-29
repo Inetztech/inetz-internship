@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import Enrollment from "@/models/Enrollment";
+import { requireRole } from "@/lib/api-auth";
+import { hasPaidFullFee } from "@/lib/certificate-eligibility";
 
 export async function GET(req: Request) {
   try {
+    const auth = await requireRole("admin", "super_admin");
+    if (auth.error) return auth.error;
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
 
@@ -21,6 +25,10 @@ export async function GET(req: Request) {
 
     if (!studentDoc) {
       return NextResponse.json({ success: false, error: "Student record not found in database" }, { status: 404 });
+    }
+
+    if (!hasPaidFullFee(enrollment!.totalBilling, enrollment!.installments)) {
+      return NextResponse.json({ success: false, error: "Certificate is available only after the full fee has been paid." }, { status: 403 });
     }
 
     return NextResponse.json({

@@ -303,6 +303,9 @@ export default function StudentHeaderControls({
             <h3 className="text-3xl font-black text-amber-600 tracking-tight">
               {(summary?.pendingStudents || 0).toLocaleString("en-IN")}
             </h3>
+            <p className="text-xs font-semibold text-amber-700">
+              Pending amount: ₹{(summary?.totalPending || 0).toLocaleString("en-IN")}
+            </p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center">
             <Clock size={22} />

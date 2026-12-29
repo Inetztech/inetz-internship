@@ -67,6 +67,7 @@ export async function recordRazorpayPayment(
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Kolkata",
   });
   const receiptNo = `IT-ONLINE-${paymentId}`;
   const session = await mongoose.startSession();

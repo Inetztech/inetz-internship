@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { isValidAdminInitialPayment, isValidStudentText, normalizeStudentEmail, normalizeStudentPhone, studentPhoneVariants } from "../src/lib/admin-student-input.ts";
+import { formatInitialPaymentDate, isValidAdminInitialPayment, isValidStudentText, normalizeStudentEmail, normalizeStudentPhone, studentPhoneVariants } from "../src/lib/admin-student-input.ts";
 
 assert.equal(normalizeStudentPhone("+91 98765-43210"), "9876543210");
 assert.equal(normalizeStudentPhone("919876543210"), "9876543210");
@@ -20,4 +20,7 @@ assert.equal(isValidAdminInitialPayment(0, 2499), false);
 assert.equal(isValidAdminInitialPayment(1, 2499), true);
 assert.equal(isValidAdminInitialPayment(2500, 2499), false);
 assert.equal(isValidAdminInitialPayment(NaN, 2499), false);
+assert.equal(formatInitialPaymentDate("2026-12-09"), "09 Dec 2026");
+assert.equal(formatInitialPaymentDate("2026-02-30"), null);
+assert.equal(formatInitialPaymentDate(""), null);
 console.log("Admin student input validation passed.");

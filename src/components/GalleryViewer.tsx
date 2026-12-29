@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ImageIcon } from "lucide-react";
 import ImageLightbox from "./ImageLightbox";
+import { isLocalBlogAsset, resolveBlogImageSrc } from "@/lib/blog-image";
 
 export default function GalleryViewer({ images }: { images: string[] }) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -21,19 +22,20 @@ export default function GalleryViewer({ images }: { images: string[] }) {
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {images.map((img, i) => (
-          <div 
-            key={i} 
+          <div
+            key={i}
             onClick={() => {
               setSelectedIndex(i);
               setLightboxOpen(true);
             }}
             className="relative aspect-video rounded-xl overflow-hidden shadow-sm border border-gray-100 cursor-pointer group"
           >
-            <Image 
-              src={img} 
-              alt={`Gallery ${i}`} 
-              fill 
-              className="object-cover group-hover:scale-110 transition-transform duration-700" 
+            <Image
+              src={resolveBlogImageSrc(img)}
+              alt={`Gallery ${i}`}
+              fill
+              unoptimized={!isLocalBlogAsset(resolveBlogImageSrc(img))}
+              className="object-cover group-hover:scale-110 transition-transform duration-700"
             />
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300 flex items-center justify-center">
                <div className="bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-[11px] font-bold text-gray-800 opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0 shadow-lg">
@@ -43,12 +45,12 @@ export default function GalleryViewer({ images }: { images: string[] }) {
           </div>
         ))}
       </div>
-      
-      <ImageLightbox 
-        images={images} 
-        isOpen={lightboxOpen} 
-        initialIndex={selectedIndex} 
-        onClose={() => setLightboxOpen(false)} 
+
+      <ImageLightbox
+        images={images}
+        isOpen={lightboxOpen}
+        initialIndex={selectedIndex}
+        onClose={() => setLightboxOpen(false)}
       />
     </div>
   );
