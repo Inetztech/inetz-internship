@@ -43,7 +43,7 @@ export default function ContactPage() {
       const response = await fetch("/api/send-lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, section: "Contact form" }),
       });
 
       if (!response.ok) throw new Error("Something went wrong");

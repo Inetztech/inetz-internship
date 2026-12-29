@@ -497,6 +497,7 @@ function ReviewAndPayContent() {
           initialPayment: customAmount,
           paymentMethod: adminPaymentMethod,
           billingBy: session?.user?.name || "Admin Manual Entry",
+          leadSection: "Admin application form",
         });
 
         if (response.data.success) {

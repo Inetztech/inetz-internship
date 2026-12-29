@@ -26,7 +26,7 @@ interface OverviewData {
   series: { key: string; label: string; admissions: number; collected: number }[];
 }
 
-type StudentList = "sixMonths" | "threeMonths" | "other" | "outstanding" | "monthAdmissions" | "todayAdmissions" | "activeStudents";
+type StudentList = "sixMonths" | "threeMonths" | "other" | "outstanding" | "monthAdmissions" | "todayAdmissions" | "activeStudents" | "cancelled";
 
 const money = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
@@ -149,6 +149,7 @@ export default function CeoOverviewTab() {
     setListSummary(null);
     const params = new URLSearchParams({ page: String(durationPage), limit: "15" });
     if (selectedDuration === "outstanding") params.set("status", "outstanding");
+    else if (selectedDuration === "cancelled") params.set("status", "cancelled");
     else if (selectedDuration === "monthAdmissions") {
       params.set("status", "visible");
       params.set("admittedThisMonth", "true");
@@ -202,6 +203,7 @@ export default function CeoOverviewTab() {
     monthAdmissions: "Admissions this month",
     todayAdmissions: "Today’s admissions",
     activeStudents: "Active students",
+    cancelled: "Cancelled enrollments",
   };
 
   return (
@@ -245,12 +247,13 @@ export default function CeoOverviewTab() {
         ))}
       </div>
 
-      <section className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm" aria-label="Cancelled enrollments summary">
+      <section className="relative flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition-shadow hover:shadow-md" aria-label="Cancelled enrollments summary">
         <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Cancelled enrollments</p><p className="font-bold text-slate-900 tabular-nums">{data.cancelled.count.toLocaleString("en-IN")}</p></div>
         <div><p className="text-xs text-slate-500">Total fees</p><p className="font-semibold text-slate-900 tabular-nums">{money(data.cancelled.billing)}</p></div>
         <div><p className="text-xs text-slate-500">Collected</p><p className="font-semibold text-emerald-700 tabular-nums">{money(data.cancelled.collected)}</p></div>
         <div><p className="text-xs text-slate-500">Remaining balance</p><p className="font-semibold text-amber-700 tabular-nums">{money(data.cancelled.pending)}</p></div>
         <p className="text-xs text-slate-500">Shown separately from the totals above.</p>
+        <button type="button" aria-label="View cancelled enrollment details" onClick={() => { setDurationStudents([]); setDurationTotal(data.cancelled.count); setDurationLoading(true); setDurationPage(1); setSelectedDuration("cancelled"); }} className="absolute inset-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" />
       </section>
 
       <div className="grid gap-3 lg:grid-cols-3">

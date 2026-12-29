@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import { Subscriber } from "@/models/Subscriber";
+import { sendInternshipLeadToSheet } from "@/lib/internship-lead-sheet";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,8 @@ export async function POST(req: NextRequest) {
       source,
       subscribedAt: new Date(),
     });
+
+    await sendInternshipLeadToSheet({ section: source === "article-sidebar" ? "Article newsletter" : "Blog newsletter", email: rawEmail });
 
     return NextResponse.json(
       {

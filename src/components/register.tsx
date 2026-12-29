@@ -64,6 +64,7 @@ export function EnrollmentActionSection() {
           phone: formData.phone,
           stack: "General Assistance",
           type: "Callback Request",
+          section: "Homepage callback",
         }),
       });
 

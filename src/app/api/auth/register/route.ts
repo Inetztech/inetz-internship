@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/db";
 import User from "@/models/user"; // Fixed path to match your layout standard
 import { createAdminNotification } from "@/lib/admin-notifications";
 import { normalizeStudentPhone, studentPhoneVariants } from "@/lib/admin-student-input";
+import { sendInternshipLeadToSheet } from "@/lib/internship-lead-sheet";
 
 export async function POST(req: Request) {
   try {
@@ -56,6 +57,7 @@ export async function POST(req: Request) {
       dedupeKey: `registration:${newUser._id}`,
     });
 
+    await sendInternshipLeadToSheet({ section: "Account registration", name: newUser.name, email: newUser.email, phone: cleanPhone });
     return NextResponse.json(
       { 
         message: "Registration successful!", 

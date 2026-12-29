@@ -185,7 +185,7 @@ const InternshipPrograms = ({ initialStack = "mern", onBack }: { initialStack?: 
       const r = await fetch("/api/send-lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...leadForm, stack: activeStack, type: "Syllabus Unlock" }),
+        body: JSON.stringify({ ...leadForm, stack: activeStack, type: "Syllabus Unlock", section: "Syllabus unlock" }),
       });
       if (r.ok) {
         trackLead("program_page", "syllabus_unlock");
@@ -214,6 +214,7 @@ const InternshipPrograms = ({ initialStack = "mern", onBack }: { initialStack?: 
           phone: formData.phone,
           stack: "General Assistance",
           type: "Callback Request",
+          section: "Program callback",
         }),
       });
 
