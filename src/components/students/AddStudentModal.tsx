@@ -53,6 +53,7 @@ export default function AddStudentModal({
     doj: new Date().toISOString().split("T")[0],
     totalBilling: 0,
     initialPayment: 0,
+    paymentDate: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
     paymentMethod: "Cash",
   });
 
@@ -137,6 +138,7 @@ export default function AddStudentModal({
       doj: form.doj,
       totalBilling: Number(form.totalBilling) || 0,
       initialPayment: Number(form.initialPayment) || 0,
+      paymentDate: form.paymentDate,
       paymentMethod: form.paymentMethod,
     };
 
@@ -367,6 +369,11 @@ export default function AddStudentModal({
                 <option value="EMI">EMI</option>
               </select>
             </div>
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="initial-payment-date" className="block text-xs font-bold text-zinc-700">Payment date (admission date) *</label>
+            <input id="initial-payment-date" type="date" required value={form.paymentDate} onChange={(e) => setForm({ ...form, paymentDate: e.target.value })} className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500" />
           </div>
 
           {/* Remaining Balance Summary Pill */}

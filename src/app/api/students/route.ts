@@ -16,6 +16,7 @@ import {
   threeMonthDuration,
 } from "@/lib/ceo-dashboard";
 import {
+  formatInitialPaymentDate,
   isValidAdminInitialPayment,
   isValidStudentText,
   normalizeStudentEmail,
@@ -345,6 +346,11 @@ export async function POST(req: Request) {
         },
         { status: 400 },
       );
+    const paymentDate = body.paymentDate === undefined
+      ? new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
+      : formatInitialPaymentDate(body.paymentDate);
+    if (!paymentDate)
+      return NextResponse.json({ success: false, error: "Enter a valid payment date." }, { status: 400 });
     const paymentMethod = body.paymentMethod || "Cash";
     if (
       paid > 0 &&
@@ -424,12 +430,7 @@ export async function POST(req: Request) {
         ? [
             {
               receiptNo: `IT-ADM-${Date.now()}`,
-              date: new Date().toLocaleDateString("en-IN", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-                timeZone: "Asia/Kolkata",
-              }),
+              date: paymentDate,
               paidAmount: paid,
               paymentMethod,
               transactionId: "N/A",
