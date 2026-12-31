@@ -6,6 +6,7 @@ import RazorpayOrder from "@/models/RazorpayOrder";
 import User from "@/models/user";
 import { ensureStudentId } from "@/lib/student-id";
 import { createAdminNotification } from "@/lib/admin-notifications";
+import { sendPaymentReceipt } from "@/lib/payment-receipt-email";
 import { sendInternshipLeadToSheet } from "@/lib/internship-lead-sheet";
 import { setEnrollmentStatus } from "@/lib/enrollment-status";
 import { deletionBlockReason } from "@/lib/student-deletion";
@@ -453,6 +454,17 @@ export async function POST(req: Request) {
       installments,
       certificateStatus: "Pending",
     });
+    let emailStatus: "sent" | "failed" | "no_email" = "no_email";
+    if (user.email && enrollment.installments[0]) {
+      try {
+        const payment = enrollment.installments[0];
+        await sendPaymentReceipt({ to: user.email, studentName: user.name, receiptNo: payment.receiptNo, paymentId: payment.transactionId === "N/A" ? payment.receiptNo : payment.transactionId, date: payment.date, course: `${enrollment.domain} - ${enrollment.duration}`, amountPaid: payment.paidAmount, totalFee: enrollment.totalBilling, totalPaid: enrollment.totalCollection, balance: enrollment.pendingAmount, welcome: true });
+        emailStatus = "sent";
+      } catch (error) {
+        emailStatus = "failed";
+        console.error("ENROLLMENT_WELCOME_EMAIL_ERROR", error);
+      }
+    }
     await createAdminNotification({
       type: "enrollment",
       title: "New enrollment",
@@ -460,11 +472,12 @@ export async function POST(req: Request) {
       entityId: enrollment._id.toString(),
       dedupeKey: `enrollment:${enrollment._id}`,
     });
-    await sendInternshipLeadToSheet({ section: isInternalCall ? "Internal enrollment" : body.leadSection === "Admin application form" ? body.leadSection : "Admin add student", name: user.name, phone, email: user.email || "", domain: enrollment.domain });
+    if (isInternalCall) await sendInternshipLeadToSheet({ section: "Internal enrollment", name: user.name, phone, email: user.email || "", domain: enrollment.domain });
     return NextResponse.json(
       {
         success: true,
         message: "Student enrolled successfully.",
+        emailStatus,
         data: flatten({
           ...enrollment.toObject(),
           userId: { ...user.toObject(), studentId },
