@@ -58,7 +58,7 @@ export default function AddStudentModal({
     paymentMethod: "Cash",
   });
 
-  // 1. Fetch available programs
+  // DevOps can be added later as an admin-only program with its chosen duration.
   useEffect(() => {
     if (!isOpen) return;
 
