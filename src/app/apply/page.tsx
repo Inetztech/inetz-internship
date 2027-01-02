@@ -497,13 +497,10 @@ function ReviewAndPayContent() {
           initialPayment: customAmount,
           paymentMethod: adminPaymentMethod,
           billingBy: session?.user?.name || "Admin Manual Entry",
-          leadSection: "Admin application form",
         });
 
         if (response.data.success) {
-          alert(
-            `Student profile registered successfully under ${adminPaymentMethod} entry!`,
-          );
+          alert(`Student profile registered successfully under ${adminPaymentMethod} entry! ${response.data.emailStatus === "sent" ? "Welcome email sent." : response.data.emailStatus === "no_email" ? "No email address was available." : "Welcome email could not be sent."}`);
           router.push("/admin");
         }
       } catch (err: any) {

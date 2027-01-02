@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { toast } from "sonner";
 import { 
   X, 
   UserPlus, 
@@ -57,7 +58,7 @@ export default function AddStudentModal({
     paymentMethod: "Cash",
   });
 
-  // 1. Fetch available programs
+  // DevOps can be added later as an admin-only program with its chosen duration.
   useEffect(() => {
     if (!isOpen) return;
 
@@ -152,6 +153,9 @@ export default function AddStudentModal({
       const data = await res.json();
 
       if (data.success) {
+        if (data.emailStatus === "sent") toast.success("Student enrolled and welcome email sent.");
+        else if (data.emailStatus === "no_email") toast.warning("Student enrolled. No email was sent because no email address is available.");
+        else toast.warning("Student enrolled, but the welcome email could not be sent.");
         onSuccess();
         onClose();
       } else {

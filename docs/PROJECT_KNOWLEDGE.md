@@ -184,7 +184,7 @@ compact, professional, light, and blue-accented.
 - Blogs: `src/app/blog`, admin journals, `/api/blogs`, `src/lib/blog-media.server.ts` for S3 uploads.
 - Leads: `/api/send-lead` sends enquiries to email and WhatsApp when configured.
   `src/lib/internship-lead-sheet.ts` sends new enquiries, registrations,
-  subscriptions, admin enrollments and initiated online applications to the
+  subscriptions, internal enrollments and initiated online applications to the
   configured Apps Script using source `Internship Website` and a section in
   `Details`. To display the section in the sheet's Source column, set the
   Apps Script's Source field to `data.section || data.source` while keeping
